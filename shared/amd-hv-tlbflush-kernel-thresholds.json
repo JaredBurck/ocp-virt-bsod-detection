@@ -1,0 +1,28 @@
+{
+  "_description": "KCS-7147022 (AMD EPYC hv-tlbflush Hyper-V enlightenment BSOD, SOLUTION VERIFIED, updated 2026-09-16). Fix floors for the AMD tlbflush memory-corruption bug, keyed two ways: by RHEL/RHCOS kernel stream (preferred -- read this VM's own node's status.nodeInfo.kernelVersion) and, as a fallback when the node's kernel stream isn't one with a published floor, by OCP cluster z-stream version. Precedence per check_amd_tlbflush/Gate 24: (1) this VM's node kernel if its stream is in kernel_floors, (2) else the cluster's OCP version if its minor is in ocp_zstream_floors, (3) else UNKNOWN -- a stream/minor absent from BOTH maps has no published fix at all and must never grade PASS.",
+  "_kcs": ["7147022", "7132511", "6657921"],
+  "_stop_codes": ["0x3B", "0xA", "0x19", "0x4E"],
+  "_stop_code_names": {
+    "0x3B": "SYSTEM_SERVICE_EXCEPTION",
+    "0xA": "IRQL_NOT_LESS_OR_EQUAL",
+    "0x19": "BAD_POOL_HEADER",
+    "0x4E": "PFN_LIST_CORRUPT"
+  },
+  "_note_0x4e_independent_cause": "0x4E (PFN_LIST_CORRUPT) is ALSO the stop code KCS-7132511 (AMD microcode) documents independently. The two root causes are unrelated; ruling out one does not rule out the other, and a VM can be affected by both at once.",
+  "_workaround_scope": "The tlbflush-disable workaround (oc patch ... features.hyperv.tlbflush.enabled=false) carries a TLB-shootdown performance penalty and is documented ONLY for a VM that is actively exhibiting these stop codes on a vulnerable AMD host -- never apply it fleet-wide or preventively. It takes effect only on a full VM stop/start, not a live migration or in-guest reboot. Once the host kernel/OCP z-stream fix is in place, remove the override (do not leave tlbflush permanently disabled).",
+  "kernel_floors": {
+    "el9_6": "5.14.0-570.137.1.el9_6",
+    "el9_8": "5.14.0-687.39.1.el9_8",
+    "el10_2": "6.12.0-211.47.1.el10_2"
+  },
+  "ocp_zstream_floors": {
+    "4.20": "4.20.37",
+    "4.21": "4.21.32",
+    "4.22": "4.22.8"
+  },
+  "unpublished_floor_streams": {
+    "kernel_streams": ["el8_6", "el9_2", "el9_4"],
+    "ocp_minors": ["4.12", "4.13", "4.14", "4.15", "4.16", "4.17", "4.18", "4.19"],
+    "note": "No published fix floor exists for these streams/minors as of this writing. A VM on one of these must grade UNKNOWN (or a WARN noting no fix is published for this platform version), never PASS -- an absent floor is not evidence of safety."
+  }
+}

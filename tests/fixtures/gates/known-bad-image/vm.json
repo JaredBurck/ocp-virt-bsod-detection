@@ -1,0 +1,154 @@
+{
+  "apiVersion": "kubevirt.io/v1",
+  "kind": "VirtualMachine",
+  "metadata": {
+    "name": "win2025-known-bad-image",
+    "namespace": "bsod-test",
+    "labels": {
+      "vm.kubevirt.io/os": "win2025",
+      "app.kubernetes.io/part-of": "bsod-test",
+      "bsod-test/scenario": "known-bad-virtio-win-image"
+    },
+    "annotations": {
+      "vm.kubevirt.io/os": "win2025"
+    }
+  },
+  "spec": {
+    "runStrategy": "Halted",
+    "template": {
+      "metadata": {
+        "annotations": {
+          "vm.kubevirt.io/os": "win2025"
+        },
+        "labels": {
+          "kubevirt.io/domain": "win2025-known-bad-image",
+          "vm.kubevirt.io/os": "win2025"
+        }
+      },
+      "spec": {
+        "architecture": "amd64",
+        "domain": {
+          "clock": {
+            "timer": {
+              "hpet": {
+                "present": false
+              },
+              "hyperv": {},
+              "pit": {
+                "tickPolicy": "delay"
+              },
+              "rtc": {
+                "tickPolicy": "catchup"
+              }
+            },
+            "utc": {}
+          },
+          "cpu": {
+            "cores": 2,
+            "sockets": 1,
+            "threads": 1,
+            "model": "host-model"
+          },
+          "devices": {
+            "disks": [
+              {
+                "name": "rootdisk",
+                "bootOrder": 1,
+                "disk": {
+                  "bus": "virtio"
+                }
+              },
+              {
+                "name": "virtiocontainerdisk",
+                "cdrom": {
+                  "bus": "sata"
+                }
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "default",
+                "masquerade": {},
+                "model": "virtio"
+              }
+            ],
+            "inputs": [
+              {
+                "name": "tablet",
+                "type": "tablet",
+                "bus": "usb"
+              }
+            ],
+            "tpm": {
+              "persistent": true
+            }
+          },
+          "features": {
+            "acpi": {},
+            "apic": {},
+            "hyperv": {
+              "frequencies": {},
+              "ipi": {},
+              "reenlightenment": {},
+              "relaxed": {},
+              "reset": {},
+              "runtime": {},
+              "spinlocks": {
+                "spinlocks": 8191
+              },
+              "synic": {},
+              "synictimer": {
+                "direct": {}
+              },
+              "tlbflush": {},
+              "vapic": {},
+              "vpindex": {}
+            },
+            "smm": {}
+          },
+          "firmware": {
+            "bootloader": {
+              "efi": {
+                "persistent": true,
+                "secureBoot": true
+              }
+            }
+          },
+          "machine": {
+            "type": "q35"
+          },
+          "memory": {
+            "guest": "4Gi"
+          },
+          "resources": {
+            "requests": {
+              "memory": "4Gi"
+            }
+          }
+        },
+        "evictionStrategy": "LiveMigrate",
+        "networks": [
+          {
+            "name": "default",
+            "pod": {}
+          }
+        ],
+        "terminationGracePeriodSeconds": 3600,
+        "volumes": [
+          {
+            "name": "rootdisk",
+            "persistentVolumeClaim": {
+              "claimName": "win2025-known-bad-image-rootdisk"
+            }
+          },
+          {
+            "name": "virtiocontainerdisk",
+            "containerDisk": {
+              "image": "registry.redhat.io/container-native-virtualization/virtio-winrhel9@sha256:ef17a2baae5e8073a0afebecef70b17eaa40d10f2d5eaaf821518df5d4548e06"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
