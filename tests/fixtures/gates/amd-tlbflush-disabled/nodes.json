@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "metadata": {
+        "name": "worker-amd-old2",
+        "labels": {
+          "node-role.kubernetes.io/worker": "",
+          "cpu-vendor.node.kubevirt.io/AMD": "true"
+        }
+      },
+      "status": {
+        "nodeInfo": {
+          "kernelVersion": "5.14.0-570.100.1.el9_6.x86_64"
+        }
+      }
+    }
+  ]
+}
