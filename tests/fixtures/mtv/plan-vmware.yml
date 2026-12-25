@@ -1,0 +1,68 @@
+# Built from MTV's published Go types. Not captured from a cluster.
+description: ''
+targetnamespace: apps
+provider:
+  source:
+    kind: ''
+    namespace: openshift-mtv
+    name: host
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+  destination:
+    kind: ''
+    namespace: openshift-mtv
+    name: host
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+map:
+  network:
+    kind: ''
+    namespace: openshift-mtv
+    name: bsod-hook-test
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+  storage:
+    kind: ''
+    namespace: openshift-mtv
+    name: bsod-hook-test
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+vms:
+- ref:
+    id: vm-101
+    name: app01
+    namespace: ''
+    type: ''
+  hooks:
+  - step: PreHook
+    hook:
+      kind: ''
+      namespace: openshift-mtv
+      name: bsod-test-capture
+      uid: ''
+      apiversion: ''
+      resourceversion: ''
+      fieldpath: ''
+  targetname: app01-new
+warm: false
+transfernetwork: null
+archived: false
+preserveclustercpumodel: false
+preservestaticips: false
+diskbus: ''
+pvcnametemplate: ''
+pvcnametemplateusegeneratename: true
+volumenametemplate: ''
+networknametemplate: ''
+migrateshareddisks: true
+installlegacydrivers: null
+skipguestconversion: false
+usecompatibilitymode: true

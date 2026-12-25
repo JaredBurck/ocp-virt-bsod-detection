@@ -1,0 +1,88 @@
+# Built from MTV 2.12's published Go types. Not captured from a cluster.
+selflink: providers/vsphere/0/workloads/vm-101
+vm:
+  vm1:
+    vm0:
+      id: vm-101
+      variant: ''
+      parent:
+        kind: Folder
+        id: group-v1
+      path: /DC/vm/app01
+      revision: 3
+      name: app01
+      selflink: providers/vsphere/0/vms/vm-101
+    revisionvalidated: 3
+    istemplate: false
+    powerstate: poweredOn
+    host: host-1
+    networks:
+    - kind: Network
+      id: network-1
+    disks:
+    - key: 2000
+      file: '[ds] app01/app01.vmdk'
+      datastore:
+        kind: Datastore
+        id: datastore-1
+      capacity: 96636764160
+      shared: false
+      rdm: false
+      bus: scsi
+      mode: persistent
+    concerns: []
+  policyversion: 5
+  uuid: 4201aaaa-0000-0000-0000-000000000001
+  firmware: efi
+  connectionstate: connected
+  snapshot:
+    kind: ''
+    id: ''
+  changetrackingenabled: true
+  cpuaffinity: []
+  cpuhotaddenabled: false
+  cpuhotremoveenabled: false
+  memoryhotaddenabled: false
+  faulttoleranceenabled: false
+  cpucount: 4
+  corespersocket: 2
+  memorymb: 8192
+  guestname: Microsoft Windows Server 2025 (64-bit)
+  guestid: windows2022srvNext_64Guest
+  balloonedmemory: 0
+  ipaddress: 192.0.2.10
+  storageused: 1
+  tpmenabled: false
+  numanodeaffinity: []
+  devices:
+  - kind: VirtualVmxnet3
+  nics:
+  - network:
+      kind: Network
+      id: network-1
+    mac: 00:50:56:00:00:01
+  guestnetworks: []
+  guestipstacks: []
+  secureboot: true
+  guestnamefromvmwaretools: Microsoft Windows Server 2025 (64-bit)
+  hostname: app01
+  guestdisks: []
+  diskenableuuid: false
+  nestedhvenabled: false
+  instanceuuid: 5001aaaa-0000-0000-0000-000000000001
+  toolsstatus: toolsOk
+  toolsrunningstatus: guestToolsRunning
+  toolsversionstatus: guestToolsCurrent
+  consolidationneeded: false
+  customvalues: []
+  tags: []
+host:
+  host:
+    id: host-1
+    name: esx1.example.com
+  cluster:
+    cluster:
+      id: domain-c1
+      name: cl1
+    datacenter:
+      name: DC

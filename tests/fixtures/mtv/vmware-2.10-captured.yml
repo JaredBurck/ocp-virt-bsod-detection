@@ -1,0 +1,196 @@
+# Captured from a hook on MTV 2.10.8 with a VMware source. Names, IDs and addresses are replaced.
+selflink: providers/vsphere/0/workloads/vm-101
+vm:
+  vm1:
+    vm0:
+      id: vm-101
+      variant: ""
+      parent:
+        kind: Folder
+        id: group-21
+      path: ""
+      revision: 1
+      name: app01
+      selflink: ""
+    revisionvalidated: 1
+    istemplate: false
+    powerstate: poweredOff
+    host: ""
+    networks:
+    - kind: Network
+      id: network-6
+    disks:
+    - key: 202
+      unitnumber: 0
+      controllerkey: 1000
+      file: '[ds] app01.vmdk'
+      datastore:
+        kind: Datastore
+        id: datastore-19
+      capacity: 22548578304
+      shared: false
+      rdm: false
+      bus: scsi
+      mode: persistent
+      serial: 6000aaaa-0000-0000-0000-000000000001
+      windriveletter: ""
+      changetrackingenabled: false
+      parentfile: ""
+    concerns:
+    - id: vmware.changed_block_tracking.disk.disabled
+      label: Disk - scsi0:0 does not have CBT enabled
+      category: Warning
+      assessment: Changed Block Tracking (CBT) has not been enabled for this device.
+        This feature is a prerequisite for VM warm migration.
+    - id: vmware.changed_block_tracking.disabled
+      label: Changed Block Tracking (CBT) not enabled
+      category: Warning
+      assessment: For VM warm migration, Changed Block Tracking (CBT) must be enabled
+        in VMware.
+    - id: vmware.vm_missing_ip.detected
+      label: VM is missing IP addresses
+      category: Warning
+      assessment: Static IP preservation requires the VM to be powered on and running
+        VMware tools.
+    - id: vmware.hostname.empty
+      label: Empty Host Name
+      category: Warning
+      assessment: The 'hostname' field is missing or empty. The hostname might be
+        renamed during migration.
+  policyversion: 5
+  uuid: 4201aaaa-0000-0000-0000-000000000001
+  firmware: efi
+  connectionstate: connected
+  snapshot:
+    kind: ""
+    id: ""
+  changetrackingenabled: false
+  cpuaffinity: []
+  cpuhotaddenabled: false
+  cpuhotremoveenabled: false
+  memoryhotaddenabled: false
+  faulttoleranceenabled: false
+  cpucount: 2
+  corespersocket: 1
+  memorymb: 6144
+  guestname: windows2019srvNext_64Guest
+  guestnamefromvmwaretools: ""
+  hostname: ""
+  guestid: windows2019srvNext_64Guest
+  balloonedmemory: 0
+  ipaddress: ""
+  storageused: 43
+  tpmenabled: false
+  numanodeaffinity: []
+  devices:
+  - kind: VirtualVmxnet3
+  nics:
+  - network:
+      kind: Network
+      id: network-6
+    mac: 00:50:56:00:00:01
+    index: 0
+    devicekey: 203
+  guestnetworks: []
+  guestdisks: []
+  guestipstacks: []
+  secureboot: false
+  diskenableuuid: false
+  nestedhvenabled: false
+host:
+  host:
+    resource:
+      id: host-18
+      variant: ""
+      parent:
+        kind: Cluster
+        id: domain-c9
+      path: ""
+      revision: 1
+      name: esx1.example.com
+      selflink: providers/vsphere/0/hosts/host-18
+    cluster: ""
+    status: green
+    inmaintenancemode: false
+    managementserverip: 127.0.0.1
+    thumbprint: ""
+    timezone: ""
+    cpusockets: 2
+    cpucores: 2
+    memorybytes: 4294430720
+    productname: VMware ESXi
+    productversion: 8.0.2
+    network:
+      pnics:
+      - key: key-vim.host.PhysicalNic-vmnic0
+        linkspeed: 10000
+      - key: key-vim.host.PhysicalNic-vmnic1
+        linkspeed: 10000
+      vnics:
+      - key: key-vim.host.VirtualNic-vmk0
+        device: vmk0
+        portgroup: Management Network
+        dportgroup: ""
+        ipaddress: 127.0.0.1
+        subnetmask: 255.0.0.0
+        mtu: 1500
+      portgroups:
+      - key: key-vim.host.PortGroup-VM Network
+        name: VM Network
+        switch: key-vim.host.VirtualSwitch-vSwitch0
+        vlanid: 0
+      - key: key-vim.host.PortGroup-Management Network
+        name: Management Network
+        switch: key-vim.host.VirtualSwitch-vSwitch0
+        vlanid: 0
+      switches:
+      - key: key-vim.host.VirtualSwitch-vSwitch0
+        name: vSwitch0
+        portgroups:
+        - key-vim.host.PortGroup-VM Network
+        - key-vim.host.PortGroup-Management Network
+        pnics:
+        - key-vim.host.PhysicalNic-vmnic0
+    networks:
+    - kind: Network
+      id: network-6
+    datastores:
+    - kind: Datastore
+      id: datastore-19
+    vms: []
+    networkadapters: []
+    hostscsidisks:
+    - canonicalname: mpx.vmhba0:C0:T0:L0
+      vendor: VMware,
+      model: ""
+      key: key-vim.host.ScsiDisk-0000000000766d686261303a303a30
+    advancedoptions: []
+  cluster:
+    cluster:
+      resource:
+        id: domain-c9
+        variant: ""
+        parent:
+          kind: Folder
+          id: group-3
+        path: ""
+        revision: 1
+        name: cl1
+        selflink: providers/vsphere/0/clusters/domain-c9
+      folder: group-3
+      networks:
+      - kind: Network
+        id: network-6
+      datastores:
+      - kind: Datastore
+        id: datastore-19
+      hosts:
+      - kind: Host
+        id: host-18
+      dasenabled: false
+      dasvms: []
+      drsenabled: false
+      drsbehavior: ""
+      drsvms: []
+    datacenter: null
+
