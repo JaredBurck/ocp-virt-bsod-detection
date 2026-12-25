@@ -1,0 +1,273 @@
+# Captured from MTV 2.8.7 with an OpenShift source. Managed fields and cluster IDs removed.
+resource:
+  uid: a4bfbfe7-3de9-486a-bd57-861b30ee6fbb
+  version: '540832'
+  namespace: bsod-hook-test
+  name: hook-win2016
+  selflink: providers/openshift/00000000-0000-0000-0000-000000000001/vms/a4bfbfe7-3de9-486a-bd57-861b30ee6fbb
+  path: ''
+  id: a4bfbfe7-3de9-486a-bd57-861b30ee6fbb
+object:
+  typemeta:
+    kind: ''
+    apiversion: ''
+  objectmeta:
+    name: hook-win2016
+    generatename: ''
+    namespace: bsod-hook-test
+    selflink: ''
+    uid: a4bfbfe7-3de9-486a-bd57-861b30ee6fbb
+    resourceversion: '540832'
+    generation: 1
+    creationtimestamp: '2026-12-24T06:44:17Z'
+    deletiontimestamp: null
+    deletiongraceperiodseconds: null
+    labels:
+      vm.kubevirt.io/os: windows2k16
+    annotations: {}
+    ownerreferences: []
+    finalizers:
+    - kubevirt.io/virtualMachineControllerFinalize
+    managedfields: []
+  spec:
+    running: null
+    runstrategy: Halted
+    instancetype: null
+    preference: null
+    template:
+      objectmeta:
+        name: ''
+        generatename: ''
+        namespace: ''
+        selflink: ''
+        uid: ''
+        resourceversion: ''
+        generation: 0
+        creationtimestamp: '0001-01-01T00:00:00Z'
+        deletiontimestamp: null
+        deletiongraceperiodseconds: null
+        labels: {}
+        annotations:
+          vm.kubevirt.io/os: windows2k16
+        ownerreferences: []
+        finalizers: []
+        managedfields: []
+      spec:
+        priorityclassname: ''
+        domain:
+          resources:
+            requests: {}
+            limits: {}
+            overcommitguestoverhead: false
+          cpu:
+            cores: 1
+            sockets: 0
+            maxsockets: 0
+            threads: 0
+            model: ''
+            features: []
+            dedicatedcpuplacement: false
+            numa: null
+            isolateemulatorthread: false
+            realtime: null
+          memory:
+            hugepages: null
+            guest:
+              format: BinarySI
+            maxguest: null
+          machine:
+            type: pc-q35-rhel9.4.0
+          firmware:
+            uuid: ''
+            bootloader:
+              bios: null
+              efi:
+                secureboot: false
+                persistent: null
+            serial: ''
+            kernelboot: null
+          clock: null
+          features: null
+          devices:
+            usevirtiotransitional: null
+            disablehotplug: false
+            disks:
+            - name: root
+              diskdevice:
+                disk:
+                  bus: virtio
+                  readonly: false
+                  pciaddress: ''
+                lun: null
+                cdrom: null
+              bootorder: null
+              serial: ''
+              dedicatediothread: null
+              cache: ''
+              io: ''
+              tag: ''
+              blocksize: null
+              shareable: null
+              errorpolicy: null
+            watchdog: null
+            interfaces:
+            - name: default
+              model: ''
+              interfacebindingmethod:
+                bridge: null
+                slirp: null
+                masquerade: {}
+                sriov: null
+                macvtap: null
+                passt: null
+              binding: null
+              ports: []
+              macaddress: 02:3f:af:00:00:2a
+              bootorder: null
+              pciaddress: ''
+              dhcpoptions: null
+              tag: ''
+              acpiindex: 0
+              state: ''
+            inputs: []
+            autoattachpodinterface: null
+            autoattachgraphicsdevice: null
+            autoattachserialconsole: null
+            logserialconsole: null
+            autoattachmemballoon: null
+            autoattachinputdevice: null
+            autoattachvsock: null
+            rng: null
+            blockmultiqueue: null
+            networkinterfacemultiqueue: null
+            gpus: []
+            downwardmetrics: null
+            filesystems: []
+            hostdevices: []
+            clientpassthrough: null
+            sound: null
+            tpm: null
+          iothreadspolicy: null
+          chassis: null
+          launchsecurity: null
+        nodeselector: {}
+        affinity: null
+        schedulername: ''
+        tolerations: []
+        topologyspreadconstraints: []
+        evictionstrategy: null
+        startstrategy: null
+        terminationgraceperiodseconds: null
+        volumes:
+        - name: root
+          volumesource:
+            hostdisk: null
+            persistentvolumeclaim: null
+            cloudinitnocloud: null
+            cloudinitconfigdrive: null
+            sysprep: null
+            containerdisk: null
+            ephemeral: null
+            emptydisk: null
+            datavolume:
+              name: hook-win2016
+              hotpluggable: false
+            configmap: null
+            secret: null
+            downwardapi: null
+            serviceaccount: null
+            downwardmetrics: null
+            memorydump: null
+        livenessprobe: null
+        readinessprobe: null
+        hostname: ''
+        subdomain: ''
+        networks:
+        - name: default
+          networksource:
+            pod:
+              vmnetworkcidr: ''
+              vmipv6networkcidr: ''
+            multus: null
+        dnspolicy: ''
+        dnsconfig: null
+        accesscredentials: []
+        architecture: amd64
+    datavolumetemplates:
+    - typemeta:
+        kind: ''
+        apiversion: ''
+      objectmeta:
+        name: hook-win2016
+        generatename: ''
+        namespace: ''
+        selflink: ''
+        uid: ''
+        resourceversion: ''
+        generation: 0
+        creationtimestamp: '0001-01-01T00:00:00Z'
+        deletiontimestamp: null
+        deletiongraceperiodseconds: null
+        labels: {}
+        annotations: {}
+        ownerreferences: []
+        finalizers: []
+        managedfields: []
+      spec:
+        source:
+          http: null
+          s3: null
+          gcs: null
+          registry: null
+          pvc: null
+          upload: null
+          blank: {}
+          imageio: null
+          vddk: null
+          snapshot: null
+        sourceref: null
+        pvc: null
+        storage:
+          accessmodes: []
+          selector: null
+          resources:
+            limits: {}
+            requests:
+              storage:
+                format: BinarySI
+            claims: []
+          volumename: ''
+          storageclassname: ocs-external-storagecluster-ceph-rbd-immediate
+          volumemode: null
+          datasource: null
+          datasourceref: null
+        priorityclassname: ''
+        contenttype: ''
+        checkpoints: []
+        finalcheckpoint: false
+        preallocation: null
+      status: null
+    liveupdatefeatures: null
+  status:
+    snapshotinprogress: null
+    restoreinprogress: null
+    created: false
+    ready: false
+    printablestatus: Stopped
+    conditions:
+    - type: Ready
+      status: 'False'
+      lastprobetime: '2026-12-24T06:44:17Z'
+      lasttransitiontime: '2026-12-24T06:44:17Z'
+      reason: VMINotExists
+      message: VMI does not exist
+    statechangerequests: []
+    volumerequests: []
+    volumesnapshotstatuses:
+    - name: root
+      enabled: true
+      reason: ''
+    startfailure: null
+    memorydumprequest: null
+    observedgeneration: 0
+    desiredgeneration: 0

@@ -1,0 +1,112 @@
+# BSOD checks as MTV hooks. Apply this in the namespace of your migration Plans
+# (change "openshift-mtv" everywhere below if yours is different), then add the
+# hooks to each VM in the Plan. See tekton/README.md.
+#
+# Read-only: the service account can look at VMs, nodes and metrics, and change
+# nothing.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bsod-hook-sa
+  namespace: openshift-mtv
+  labels:
+    app.kubernetes.io/component: bsod-detection
+    app.kubernetes.io/part-of: bsod-gate
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bsod-mtv-hook
+  labels:
+    app.kubernetes.io/component: bsod-detection
+    app.kubernetes.io/part-of: bsod-gate
+rules:
+  - apiGroups: ["kubevirt.io"]
+    resources: ["virtualmachines", "virtualmachineinstances", "kubevirts"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list"]
+  - apiGroups: ["hco.kubevirt.io"]
+    resources: ["hyperconvergeds"]
+    verbs: ["get", "list"]
+  - apiGroups: ["template.openshift.io"]
+    resources: ["templates"]
+    verbs: ["get", "list"]
+  - apiGroups: ["instancetype.kubevirt.io"]
+    resources:
+      - virtualmachineclusterinstancetypes
+      - virtualmachineclusterpreferences
+      - virtualmachineinstancetypes
+      - virtualmachinepreferences
+    verbs: ["get", "list"]
+  - apiGroups: ["forklift.konveyor.io"]
+    resources: ["providers"]
+    verbs: ["get"]
+  - apiGroups: ["config.openshift.io"]
+    resources: ["clusterversions"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bsod-mtv-hook
+  labels:
+    app.kubernetes.io/component: bsod-detection
+    app.kubernetes.io/part-of: bsod-gate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bsod-mtv-hook
+subjects:
+  - kind: ServiceAccount
+    name: bsod-hook-sa
+    namespace: openshift-mtv
+---
+# Metrics, for the storage checks in the PostHook.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bsod-mtv-hook-monitoring
+  labels:
+    app.kubernetes.io/component: bsod-detection
+    app.kubernetes.io/part-of: bsod-gate
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-monitoring-view
+subjects:
+  - kind: ServiceAccount
+    name: bsod-hook-sa
+    namespace: openshift-mtv
+---
+# Before the migration: stops the VM's migration when a check fails.
+#
+# "playbook" is the only field MTV passes on to a hook. This image does not run
+# Ansible; it reads its settings there, base64-encoded. This one decodes to:
+#   step: PreHook
+#   strict: true
+#   require-guest-evidence: false
+apiVersion: forklift.konveyor.io/v1beta1
+kind: Hook
+metadata:
+  name: bsod-prehook
+  namespace: openshift-mtv
+spec:
+  image: quay.io/jburck/tekton-bsod-gate:v0.34.0
+  serviceAccount: bsod-hook-sa
+  deadline: 300
+  playbook: c3RlcDogUHJlSG9vawpzdHJpY3Q6IHRydWUKcmVxdWlyZS1ndWVzdC1ldmlkZW5jZTogZmFsc2UK
+---
+# After the migration: checks the imported VM. It only reports.
+#   step: PostHook
+apiVersion: forklift.konveyor.io/v1beta1
+kind: Hook
+metadata:
+  name: bsod-posthook
+  namespace: openshift-mtv
+spec:
+  image: quay.io/jburck/tekton-bsod-gate:v0.34.0
+  serviceAccount: bsod-hook-sa
+  deadline: 300
+  playbook: c3RlcDogUG9zdEhvb2sK

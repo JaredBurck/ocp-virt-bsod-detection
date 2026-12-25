@@ -1,0 +1,77 @@
+[
+  {
+    "name": "SYSTEM and Administrators only",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+    "trusted": true
+  },
+  {
+    "name": "owner SYSTEM, mask in hex",
+    "sddl": "O:SYG:SYD:P(A;OICI;0x1f01ff;;;SY)(A;OICI;FA;;;BA)",
+    "trusted": true
+  },
+  {
+    "name": "full SIDs, domain group",
+    "sddl": "O:S-1-5-32-544G:S-1-5-21-1-2-3-513D:PAI(A;OICI;FA;;;S-1-5-18)(A;OICI;FA;;;S-1-5-32-544)",
+    "trusted": true
+  },
+  {
+    "name": "local user account",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FA;;;S-1-5-21-1-2-3-1001)",
+    "trusted": false
+  },
+  {
+    "name": "Users group (any display language)",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)",
+    "trusted": false
+  },
+  {
+    "name": "Everyone",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;WD)",
+    "trusted": false
+  },
+  {
+    "name": "Authenticated Users",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;;FA;;;AU)",
+    "trusted": false
+  },
+  {
+    "name": "Creator Owner",
+    "sddl": "O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICIIO;FA;;;CO)",
+    "trusted": false
+  },
+  {
+    "name": "owned by a standard user",
+    "sddl": "O:S-1-5-21-1-2-3-1001G:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)",
+    "trusted": false
+  },
+  {
+    "name": "inheritance still enabled",
+    "sddl": "O:BAG:SYD:AI(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)",
+    "trusted": false
+  },
+  {
+    "name": "empty DACL",
+    "sddl": "O:BAG:SYD:PAI",
+    "trusted": false
+  },
+  {
+    "name": "null DACL",
+    "sddl": "O:BAG:SYD:NO_ACCESS_CONTROL",
+    "trusted": false
+  },
+  {
+    "name": "no DACL",
+    "sddl": "O:BAG:SY",
+    "trusted": false
+  },
+  {
+    "name": "conditional entry",
+    "sddl": "O:BAG:SYD:PAI(XA;OICI;FA;;;BA;(a==1))",
+    "trusted": false
+  },
+  {
+    "name": "empty string",
+    "sddl": "",
+    "trusted": false
+  }
+]
