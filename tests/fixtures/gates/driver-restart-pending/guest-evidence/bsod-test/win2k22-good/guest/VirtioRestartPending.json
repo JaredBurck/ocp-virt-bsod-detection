@@ -1,0 +1,13 @@
+﻿{
+    "Checked":  true,
+    "Devices":  [
+                    {
+                        "Name":  "VirtIO Serial Driver",
+                        "Service":  "VirtioSerial"
+                    },
+                    {
+                        "Name":  "Red Hat VirtIO SCSI controller",
+                        "Service":  "viostor"
+                    }
+                ]
+}

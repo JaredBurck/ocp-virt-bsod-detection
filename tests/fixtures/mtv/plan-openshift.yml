@@ -1,0 +1,78 @@
+# Captured from MTV 2.8.7 with an OpenShift source. Managed fields and cluster IDs removed.
+description: ''
+targetnamespace: bsod-hook-target
+provider:
+  source:
+    kind: ''
+    namespace: openshift-mtv
+    name: host
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+  destination:
+    kind: ''
+    namespace: openshift-mtv
+    name: host
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+map:
+  network:
+    kind: ''
+    namespace: openshift-mtv
+    name: bsod-hook-test
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+  storage:
+    kind: ''
+    namespace: openshift-mtv
+    name: bsod-hook-test
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+vms:
+- ref:
+    id: ''
+    name: hook-win2016
+    namespace: bsod-hook-test
+    type: ''
+  hooks:
+  - step: PreHook
+    hook:
+      kind: ''
+      namespace: openshift-mtv
+      name: bsod-test-capture
+      uid: ''
+      apiversion: ''
+      resourceversion: ''
+      fieldpath: ''
+  luks:
+    kind: ''
+    namespace: ''
+    name: ''
+    uid: ''
+    apiversion: ''
+    resourceversion: ''
+    fieldpath: ''
+  rootdisk: ''
+  instancetype: ''
+  pvcnametemplate: ''
+  volumenametemplate: ''
+  networknametemplate: ''
+warm: false
+transfernetwork: null
+archived: false
+preserveclustercpumodel: false
+preservestaticips: false
+diskbus: ''
+pvcnametemplate: ''
+pvcnametemplateusegeneratename: true
+volumenametemplate: ''
+networknametemplate: ''
+migrateshareddisks: true
+installlegacydrivers: null

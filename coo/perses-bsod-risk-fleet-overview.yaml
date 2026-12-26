@@ -1,0 +1,1141 @@
+# Generated from dashboards/bsod-risk-fleet-overview.json. Do not edit: run scripts/generate-dashboard-artifacts.sh
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  name: bsod-risk-fleet-overview
+  namespace: openshift-cluster-observability-operator
+spec:
+  config:
+    display:
+      name: BSOD Risk Fleet Overview (Multi-Cluster)
+      description: 'BSOD risk of all clusters that RHACM manages. The risk score counts three problems in each Windows VM that is monitored from inside: outdated virtio-win driver, disk timeout of 60 seconds or less, and crash dumps turned off. RHACM gets new data every 5 minutes.'
+    duration: 6h
+    refreshInterval: 5m
+    variables:
+    - kind: ListVariable
+      spec:
+        name: cluster
+        display:
+          name: Cluster
+        allowAllValue: true
+        allowMultiple: true
+        defaultValue: $__all
+        customAllValue: .*
+        sort: alphabetical-asc
+        plugin:
+          kind: PrometheusLabelValuesVariable
+          spec:
+            datasource:
+              kind: PrometheusDatasource
+              name: bsod-rhacm-datasource
+            labelName: cluster
+            matchers:
+            - bsod:cluster_alert_count:gauge
+    links:
+    - name: KCS 7132512 - Storage Latency
+      url: https://access.redhat.com/solutions/7132512
+      targetBlank: true
+    - name: Download virtio-win Drivers
+      url: https://access.redhat.com/downloads/content/virtio-win
+      targetBlank: true
+    - name: KCS 7125237 - CPU Features
+      url: https://access.redhat.com/solutions/7125237
+      targetBlank: true
+    layouts:
+    - kind: Grid
+      spec:
+        display:
+          title: 1. Fleet Overview
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 2
+          height: 4
+          content:
+            $ref: '#/spec/panels/p2_1'
+        - x: 2
+          y: 0
+          width: 2
+          height: 4
+          content:
+            $ref: '#/spec/panels/p2_2'
+        - x: 5
+          y: 0
+          width: 6
+          height: 4
+          content:
+            $ref: '#/spec/panels/p16'
+        - x: 11
+          y: 0
+          width: 2
+          height: 4
+          content:
+            $ref: '#/spec/panels/p22_1'
+        - x: 13
+          y: 0
+          width: 2
+          height: 4
+          content:
+            $ref: '#/spec/panels/p22_2'
+        - x: 16
+          y: 0
+          width: 4
+          height: 4
+          content:
+            $ref: '#/spec/panels/p3'
+        - x: 20
+          y: 0
+          width: 4
+          height: 4
+          content:
+            $ref: '#/spec/panels/p4'
+    - kind: Grid
+      spec:
+        display:
+          title: 2. Which Cluster Needs Attention?
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 9
+          content:
+            $ref: '#/spec/panels/p20'
+    - kind: Grid
+      spec:
+        display:
+          title: 3. What Is Wrong and What to Do?
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 10
+          content:
+            $ref: '#/spec/panels/p21'
+    - kind: Grid
+      spec:
+        display:
+          title: 4. Which VMs Are at Risk?
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 10
+          content:
+            $ref: '#/spec/panels/p12'
+    - kind: Grid
+      spec:
+        display:
+          title: 5. Slow Storage
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 8
+          content:
+            $ref: '#/spec/panels/p15'
+    panels:
+      p2_1:
+        kind: Panel
+        spec:
+          display:
+            name: 'Clusters With BSOD Rules: Installed'
+            description: Managed clusters that send metrics to RHACM, with and without the BSOD rules. A cluster without the rules has no BSOD alerts, so its risk is not known.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#ff9830'
+                steps:
+                - value: 1
+                  color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count(bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}) or on() (0 * count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"})))[1m:1m] @ end())
+                  seriesNameFormat: Installed
+      p2_2:
+        kind: Panel
+        spec:
+          display:
+            name: 'Clusters With BSOD Rules: Not installed'
+            description: Managed clusters that send metrics to RHACM, with and without the BSOD rules. A cluster without the rules has no BSOD alerts, so its risk is not known.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"} unless on(cluster) bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}) or on() (0 * count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"})))[1m:1m] @ end())
+                  seriesNameFormat: Not installed
+      p16:
+        kind: Panel
+        spec:
+          display:
+            name: Running Windows VMs
+            description: All running Windows VMs, and how many of them are monitored from inside with windows_exporter. Driver, disk timeout and crash dump settings are known only for these.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: none
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps: []
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count((kubevirt_vmi_info{phase="running", os=~"windows|win.*", cluster=~"$cluster"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", cluster=~"$cluster"})) or on() (0 * count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"})))[1m:1m] @ end())
+                  seriesNameFormat: Running
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count(bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}) or on() (0 * count(bsod:cluster_risk_summary:gauge{cluster=~"$cluster"})))[1m:1m] @ end())
+                  seriesNameFormat: Monitored from inside
+      p22_1:
+        kind: Panel
+        spec:
+          display:
+            name: 'Firing Alerts: Critical'
+            description: BSODRisk alerts that fire now on the selected clusters. An alert that fires for several VMs counts once per VM.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#f2495c'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Rules not installed
+                    color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", severity="critical", cluster=~"$cluster"}) or on() (0 * count(bsod:cluster_risk_summary:gauge{cluster=~"$cluster"})) or on() (0 * count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"}) - 1))[1m:1m] @ end())
+                  seriesNameFormat: Critical
+      p22_2:
+        kind: Panel
+        spec:
+          display:
+            name: 'Firing Alerts: Warning'
+            description: BSODRisk alerts that fire now on the selected clusters. An alert that fires for several VMs counts once per VM.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#ff9830'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Rules not installed
+                    color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((count(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", severity="warning", cluster=~"$cluster"}) or on() (0 * count(bsod:cluster_risk_summary:gauge{cluster=~"$cluster"})) or on() (0 * count(bsod:cluster_alert_count:gauge{cluster=~"$cluster"}) - 1))[1m:1m] @ end())
+                  seriesNameFormat: Warning
+      p3:
+        kind: Panel
+        spec:
+          display:
+            name: Average Risk Score per VM
+            description: Average over all VMs that are monitored from inside. A VM gets one point each for an outdated virtio-win driver, a disk timeout of 60 seconds or less, and crash dumps turned off. 0 is best, 3 is worst.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+                decimalPlaces: 2
+              colorMode: background_solid
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#fade2a'
+                - value: 2
+                  color: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((sum(bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}) / count(bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}))[1m:1m] @ end())
+      p4:
+        kind: Panel
+        spec:
+          display:
+            name: Current virtio-win Driver
+            description: Share of Windows VMs with a current virtio-win driver for their OpenShift release. Only VMs with a known driver version count.
+          plugin:
+            kind: GaugeChart
+            spec:
+              calculation: last-number
+              format:
+                unit: percent
+                decimalPlaces: 1
+              max: 100
+              legend:
+                show: false
+              thresholds:
+                defaultColor: '#f2495c'
+                steps:
+                - value: 80
+                  color: '#fade2a'
+                - value: 95
+                  color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: last_over_time((100 * (1 - sum(bsod_virtio_driver_outdated{version!="unknown", cluster=~"$cluster"}) / count(bsod_virtio_driver_outdated{version!="unknown", cluster=~"$cluster"})))[1m:1m] @ end())
+      p20:
+        kind: Panel
+        spec:
+          display:
+            name: Clusters
+            description: 'One row per managed cluster, the one with the most critical alerts first. To see only one cluster, choose it at the top, or click its name in Grafana. "-" means not known: the rules are missing, or no VM is monitored from inside. Slowest Disk: average time per read or write in the last hour.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: cluster
+                header: Cluster
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #1'
+                header: BSOD Rules
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '0'
+                  text: Not installed
+                  textColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '1'
+                  text: Installed
+                  textColor: '#73bf69'
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #2'
+                header: Critical
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+                sort: desc
+              - name: 'value #3'
+                header: Warning
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+                sort: desc
+              - name: 'value #4'
+                header: Running Windows VMs
+                enableSorting: true
+                format:
+                  unit: decimal
+                cellSettings:
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #5'
+                header: Monitored From Inside
+                enableSorting: true
+                format:
+                  unit: decimal
+                cellSettings:
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #6'
+                header: Average Risk Score
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 2
+                  textColor: '#f2495c'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  textColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                  textColor: '#73bf69'
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #7'
+                header: Current Driver
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 0.95
+                  suffix: ' %'
+                  textColor: '#73bf69'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 0.8
+                  suffix: ' %'
+                  textColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                  suffix: ' %'
+                  textColor: '#f2495c'
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #8'
+                header: CPU Types
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '0'
+                  text: Not known
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '1'
+                  text: All alike
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 2
+                  textColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              - name: 'value #9'
+                header: Slowest Disk
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  suffix: ' s'
+                  textColor: '#f2495c'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 0.5
+                  suffix: ' s'
+                  textColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                  suffix: ' s'
+                  textColor: '#73bf69'
+                - condition:
+                    kind: Misc
+                    spec:
+                      value: 'null'
+                  text: '-'
+              transforms:
+              - kind: MergeSeries
+                spec: {}
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: (max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}) * 0 + 1) or on(cluster) (0 * max by (cluster) (bsod:cluster_alert_count:gauge{cluster=~"$cluster"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: count by (cluster) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", severity="critical", cluster=~"$cluster"}) or on(cluster) (0 * max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: count by (cluster) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", severity="warning", cluster=~"$cluster"}) or on(cluster) (0 * max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: count by (cluster) ((kubevirt_vmi_info{phase="running", os=~"windows|win.*", cluster=~"$cluster"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", cluster=~"$cluster"})) or on(cluster) (0 * max by (cluster) (bsod:cluster_alert_count:gauge{cluster=~"$cluster"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: count by (cluster) (bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}) or on(cluster) (0 * max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: round(avg by (cluster) (bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}), 0.1)
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: round(100 * (max by (cluster) (bsod:cluster_driver_compliance:ratio{cluster=~"$cluster"})), 1)
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: max by (cluster) (bsod:cluster_cpu_model_count:gauge{cluster=~"$cluster"})
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: round((max by (cluster) (bsod:vmi_disk_latency:worst_1h{cluster=~"$cluster"})), 0.001)
+      p21:
+        kind: Panel
+        spec:
+          display:
+            name: Problems and What to Do
+            description: 'One row per cluster and problem, the most serious first. Affected: number of VMs, or of nodes for node problems. For the names, open the BSOD Risk Overview dashboard of that cluster. KCS opens the Red Hat article, or the download page for a driver. A cluster without problems has one row that says why.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: severity
+                header: Severity
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 1-critical
+                  text: Critical
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 2-warning
+                  text: Warning
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 3-info
+                  text: Info
+                  backgroundColor: '#5794f2'
+                width: 90
+                sort: asc
+              - name: cluster
+                header: Cluster
+                enableSorting: true
+              - name: problem
+                header: Problem
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCrash
+                  text: Windows crashed (BSOD)
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestUnexpectedRestart
+                  text: Windows restarted unexpectedly
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestDiskLatencyHigh
+                  text: Very slow disk, seen from inside Windows
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyHigh
+                  text: Very slow disk
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyBurst
+                  text: Short, extreme disk delay
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyElevated
+                  text: Slow disk
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyTrending
+                  text: Disk is getting slower
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageFabricStall
+                  text: Storage of a node hangs
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverVersionOutdated
+                  text: Outdated virtio-win driver
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverRestartPending
+                  text: Driver update waits for a restart
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_LegacyDriverCollectorFallback
+                  text: Old monitoring script in Windows
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_EvictionBlocked
+                  text: VM cannot live-migrate
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HeterogeneousCPUMigration
+                  text: VM moved between different CPU types
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_AMDNodeRequiresMicrocodeVerification
+                  text: AMD microcode not confirmed
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_VirtLauncherCPUThrottled
+                  text: VMs on a node reach their CPU limit
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HostCPUContention
+                  text: Node has too little CPU
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCPUSaturation
+                  text: Windows uses all of its CPU
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestMemorySaturation
+                  text: Windows uses nearly all of its memory
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_MemoryPressure
+                  text: VM uses nearly all of its memory
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_PagefilePressure
+                  text: Windows pagefile is nearly full
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_CrashDumpDisabled
+                  text: Crash dumps are turned off
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_QGAServiceDown
+                  text: Guest agent does not run
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_FleetEvidenceIncomplete
+                  text: Many checks have no result
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_ExporterCollectionFailing
+                  text: Gate audit does not run
+                width: 260
+              - name: value
+                header: Affected
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '0'
+                  text:  
+                width: 90
+              - name: action
+                header: What to Do
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCrash
+                  text: Collect the crash dump, then open cases with Red Hat and Microsoft.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestUnexpectedRestart
+                  text: Look for a new crash dump in C:\Windows. If there is one, open a support case.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestDiskLatencyHigh
+                  text: Check the storage behind this VM now. Windows can crash if this lasts.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyHigh
+                  text: Check the storage behind this VM now. Windows can crash if this lasts.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyBurst
+                  text: Check the storage for events at that time. Consider a longer disk timeout in Windows.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyElevated
+                  text: Check the storage behind this VM before it gets worse.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyTrending
+                  text: 'Compare with yesterday: what changed in the storage or its load?'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageFabricStall
+                  text: Check the storage network and paths of this node. Crashes of VMs on it are probably a result.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverVersionOutdated
+                  text: Install virtio-win 1.9.57 or later in Windows, then restart it.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverRestartPending
+                  text: Restart Windows. Until then it runs the old driver.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_LegacyDriverCollectorFallback
+                  text: Update bsod-textfile-collector.ps1 in this VM, so that the driver check fits this OpenShift release.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_EvictionBlocked
+                  text: 'Find the reason under LiveMigratable: oc describe vmi. Until it is fixed, shut the VM down before node maintenance.'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HeterogeneousCPUMigration
+                  text: Check that both nodes have the same CPU features. Run the audit and read Gate 4.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_AMDNodeRequiresMicrocodeVerification
+                  text: Check the microcode version of this node. The alert text contains the command.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_VirtLauncherCPUThrottled
+                  text: Raise or remove the CPU limit of the VMs on this node.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HostCPUContention
+                  text: Move VMs away from this node, or give them higher CPU requests.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCPUSaturation
+                  text: Find the busy process in Task Manager. Add vCPUs if the load is normal.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestMemorySaturation
+                  text: Find the process that uses it in Task Manager. Add memory if the load is normal.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_MemoryPressure
+                  text: Add memory to the VM, or reduce the load in Windows.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_PagefilePressure
+                  text: Add memory to the VM, or make the pagefile larger.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_CrashDumpDisabled
+                  text: Set CrashDumpEnabled to 7 (automatic). Without a dump, nobody can find the cause of a crash.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_QGAServiceDown
+                  text: Start the QEMU-GA service in Windows and set it to start automatically.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_FleetEvidenceIncomplete
+                  text: Install the guest agent and windows_exporter in more VMs. This is a gap in monitoring, not a crash risk.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_ExporterCollectionFailing
+                  text: 'Read the log: oc -n openshift-cnv logs deploy/bsod-fleet-exporter'
+                width: 480
+              - name: kcs
+                header: KCS
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: downloads/content/virtio-win
+                  text: Download
+                - condition:
+                    kind: Regex
+                    spec:
+                      expr: ^solutions/(.*)$
+                  text: Open
+                width: 90
+                dataLink:
+                  title: Open the Red Hat page
+                  openNewTab: true
+                  url: https://access.redhat.com/${__data.fields["kcs"]:raw}
+              - name: alertname
+                header: Alert
+                enableSorting: true
+              defaultColumnHeight: auto
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(count by (cluster, alertname, severity, kcs) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", cluster=~"$cluster"}), "severity", "1-critical", "severity", "critical"), "severity", "2-warning", "severity", "warning"), "severity", "3-info", "severity", "info"), "action", "$1", "alertname", "(.+)"), "kcs", "", "kcs", "N/A"), "kcs", "solutions/$1", "kcs", "([0-9]+)"), "kcs", "downloads/content/virtio-win", "alertname", "BSODRisk_DriverVersionOutdated"), "problem", "$1", "alertname", "(.+)") or on(cluster) label_replace(abs(0 * ((0 * max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"})) unless on(cluster) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", cluster=~"$cluster"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", cluster=~"$cluster"}))), "problem", "No running Windows VMs", "", "") or on(cluster) label_replace(abs(0 * (0 * max by (cluster) (bsod:cluster_risk_summary:gauge{cluster=~"$cluster"}))), "problem", "No alert is firing", "", "") or on(cluster) label_replace(label_replace(abs(0 * (max by (cluster) (bsod:cluster_alert_count:gauge{cluster=~"$cluster"}))), "problem", "BSOD rules not installed", "", ""), "action", "This cluster is not checked. Install the rules, for example with the RHACM policy.", "", "")
+      p12:
+        kind: Panel
+        spec:
+          display:
+            name: Windows VMs With the Highest Risk Score
+            description: 'The 50 VMs with the highest risk score, and the reasons. Only VMs that are monitored from inside. Driver: installed virtio-win version. Disk Timeout: how long Windows waits for the storage; 60 seconds or less counts as a risk. Crash Dump: without it, nobody can find the cause of a crash.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: vm_name
+                header: VM
+                enableSorting: true
+              - name: vm_namespace
+                header: Namespace
+                enableSorting: true
+              - name: cluster
+                header: Cluster
+                enableSorting: true
+              - name: value
+                header: Risk Score
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 3
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 2
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  backgroundColor: '#fade2a'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                  backgroundColor: '#73bf69'
+                width: 110
+                sort: desc
+              - name: driver
+                header: Driver
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Regex
+                    spec:
+                      expr: ^unknown$
+                  text: Not known
+                - condition:
+                    kind: Regex
+                    spec:
+                      expr: ^(.*outdated.*)$
+                  textColor: '#f2495c'
+              - name: timeout
+                header: Disk Timeout
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 60 s or less
+                  text: 60 s or less
+                  textColor: '#ff9830'
+              - name: dump
+                header: Crash Dump
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 'Off'
+                  text: 'Off'
+                  textColor: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: topk(50, max by (cluster, vm_namespace, vm_name) (bsod:vm_risk_factor_count:gauge{cluster=~"$cluster"}) * on(cluster, vm_namespace, vm_name) group_left(driver) (topk by (cluster, vm_namespace, vm_name) (1, label_replace(0 * (max by (cluster, vm_namespace, vm_name, version) (bsod_virtio_driver_outdated{cluster=~"$cluster"}) == 1) + 1, "driver", "$1 (outdated)", "version", "(.*)") or label_replace(0 * (max by (cluster, vm_namespace, vm_name, version) (bsod_virtio_driver_outdated{cluster=~"$cluster"}) == 0) + 1, "driver", "$1", "version", "(.*)"))) * on(cluster, vm_namespace, vm_name) group_left(timeout) (topk by (cluster, vm_namespace, vm_name) (1, label_replace(0 * (min by (cluster, vm_namespace, vm_name) (bsod_io_timeout_value{cluster=~"$cluster"}) <= 60) + 1, "timeout", "60 s or less", "", "") or label_replace(0 * (min by (cluster, vm_namespace, vm_name) (bsod_io_timeout_value{cluster=~"$cluster"}) > 60) + 1, "timeout", "OK", "", ""))) * on(cluster, vm_namespace, vm_name) group_left(dump) (topk by (cluster, vm_namespace, vm_name) (1, label_replace(0 * (max by (cluster, vm_namespace, vm_name) (bsod_crashdump_enabled{cluster=~"$cluster"}) == 0) + 1, "dump", "Off", "", "") or label_replace(0 * (max by (cluster, vm_namespace, vm_name) (bsod_crashdump_enabled{cluster=~"$cluster"}) > 0) + 1, "dump", "On", "", ""))))
+      p15:
+        kind: Panel
+        spec:
+          display:
+            name: Slow Disks (0.5 seconds or more per read or write)
+            description: 'Disks that reach a limit of the storage alerts: 0.5 seconds (BSODRisk_StorageLatencyElevated) or 1 second (BSODRisk_StorageLatencyHigh). Average time per read or write over one hour, whichever is slower.'
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: seconds
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 0.5
+                  color: '#fade2a'
+                - value: 1
+                  color: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-rhacm-datasource
+                  query: bsod:vmi_disk_latency:worst_1h{cluster=~"$cluster"} >= 0.5
+                  seriesNameFormat: '{{ cluster }} / {{ namespace }} / {{ name }} / {{ drive }}'

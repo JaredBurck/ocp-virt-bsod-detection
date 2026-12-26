@@ -1,0 +1,117 @@
+{
+  "apiVersion": "kubevirt.io/v1",
+  "kind": "VirtualMachine",
+  "metadata": {
+    "name": "win2k8-sha2-unknown",
+    "namespace": "bsod-test",
+    "labels": {
+      "vm.kubevirt.io/os": "win2k8",
+      "app.kubernetes.io/part-of": "bsod-test",
+      "bsod-test/scenario": "win2k8-sha2-unknown"
+    },
+    "annotations": {
+      "vm.kubevirt.io/os": "win2k8"
+    }
+  },
+  "spec": {
+    "runStrategy": "Halted",
+    "template": {
+      "metadata": {
+        "annotations": {
+          "vm.kubevirt.io/os": "win2k8"
+        },
+        "labels": {
+          "kubevirt.io/domain": "win2k8-sha2-unknown",
+          "vm.kubevirt.io/name": "win2k8-sha2-unknown"
+        }
+      },
+      "spec": {
+        "architecture": "amd64",
+        "domain": {
+          "clock": {
+            "timer": {
+              "hpet": {
+                "present": false
+              },
+              "hyperv": {},
+              "pit": {
+                "tickPolicy": "delay"
+              },
+              "rtc": {
+                "tickPolicy": "catchup"
+              }
+            },
+            "utc": {}
+          },
+          "cpu": {
+            "cores": 1,
+            "sockets": 1,
+            "threads": 1,
+            "model": "host-model"
+          },
+          "devices": {
+            "disks": [
+              {
+                "name": "rootdisk",
+                "bootOrder": 1,
+                "disk": {
+                  "bus": "sata"
+                }
+              }
+            ],
+            "interfaces": [
+              {
+                "name": "default",
+                "masquerade": {},
+                "model": "virtio"
+              }
+            ],
+            "inputs": [
+              {
+                "name": "tablet",
+                "type": "tablet",
+                "bus": "usb"
+              }
+            ]
+          },
+          "features": {
+            "acpi": {},
+            "apic": {}
+          },
+          "firmware": {
+            "bootloader": {
+              "bios": {}
+            }
+          },
+          "machine": {
+            "type": "pc-q35-rhel9.6.0"
+          },
+          "memory": {
+            "guest": "4Gi"
+          },
+          "resources": {
+            "requests": {
+              "memory": "4Gi"
+            }
+          }
+        },
+        "evictionStrategy": "LiveMigrate",
+        "networks": [
+          {
+            "name": "default",
+            "pod": {}
+          }
+        ],
+        "terminationGracePeriodSeconds": 3600,
+        "volumes": [
+          {
+            "name": "rootdisk",
+            "persistentVolumeClaim": {
+              "claimName": "win2k8-sha2-unknown-rootdisk"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

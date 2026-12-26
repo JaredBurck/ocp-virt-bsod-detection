@@ -1,0 +1,2976 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "BSOD risk posture for OpenShift Virtualization Windows VMs. Surfaces BSODRisk_* PrometheusRule alerts separated by scope (VM-level, node-level), fleet readiness, storage latency trends, and guest-side metrics (windows_exporter).",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "KCS 7132512 - Storage Latency",
+      "type": "link",
+      "url": "https://access.redhat.com/solutions/7132512"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "KCS 7141291 - virtio-win Baseline",
+      "type": "link",
+      "url": "https://access.redhat.com/solutions/7141291"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "KCS 7132511 - CPU/Migration",
+      "type": "link",
+      "url": "https://access.redhat.com/solutions/7132511"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 109,
+      "title": "1. Monitoring Status: Can This Page Be Trusted?",
+      "type": "row",
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "The panels below need these rules. If they are not installed, an empty panel does not mean that all is well. See alerts/README.md for the installation.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Not installed",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 1000,
+                "result": {
+                  "text": "Installed",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "noValue": "No monitoring data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 20,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk[.]rules\"}) or on() (0 * max(prometheus_rule_group_rules))",
+          "legendFormat": "VM and node alerts",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        },
+        {
+          "expr": "count(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk-guest[.]rules\"}) or on() (0 * max(prometheus_rule_group_rules))",
+          "legendFormat": "Guest alerts",
+          "refId": "B",
+          "instant": true,
+          "range": false
+        },
+        {
+          "expr": "count(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk[.]recording\"}) or on() (0 * max(prometheus_rule_group_rules))",
+          "legendFormat": "Recording rules",
+          "refId": "C",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Rules Installed",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Drivers, pagefile, crash dumps and restarts are only known for VMs with windows_exporter inside Windows. The others can have problems that this page does not show. See windows-exporter/README.md.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Not monitored from inside"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 21,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) or vector(0)",
+          "legendFormat": "Running",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        },
+        {
+          "expr": "count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"})) and on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"name\", \"$1\", \"vm_name\", \"(.+)\"), \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"))) or vector(0)",
+          "legendFormat": "Monitored from inside",
+          "refId": "B",
+          "instant": true,
+          "range": false
+        },
+        {
+          "expr": "count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"})) unless on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"name\", \"$1\", \"vm_name\", \"(.+)\"), \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"))) or vector(0)",
+          "legendFormat": "Not monitored from inside",
+          "refId": "C",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Running Windows VMs",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 100,
+      "title": "2. What Needs Attention?",
+      "type": "row",
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Number of BSODRisk alerts that fire now, for VMs, nodes and the cluster. \"None firing\" is only shown if the alert rules are installed and Windows VMs are running. \"No monitoring data\" means that Prometheus does not answer or has just restarted: wait a few minutes.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-2": {
+                  "index": 0,
+                  "text": "No running Windows VMs",
+                  "color": "blue"
+                },
+                "-1": {
+                  "index": 1,
+                  "text": "Alert rules not installed",
+                  "color": "orange"
+                },
+                "0": {
+                  "index": 2,
+                  "text": "None firing",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No monitoring data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 7
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\") or ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node!=\"\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node=\"\"}, \"node\", \"$1\", \"instance\", \"([^:]+)\"), \"node\", \"cluster-wide\", \"node\", \"\")) or on() (((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1))",
+          "legendFormat": "Alerts",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Total Firing Alerts",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "BSODRisk alerts that fire now, by severity: red = critical, orange = warning, blue = info.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No monitoring data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-2": {
+                  "index": 0,
+                  "text": "No running Windows VMs",
+                  "color": "blue"
+                },
+                "-1": {
+                  "index": 1,
+                  "text": "Alert rules not installed",
+                  "color": "orange"
+                },
+                "0": {
+                  "index": 2,
+                  "text": "None firing",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warning"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 7
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count by (severity) (ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\") or ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node!=\"\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node=\"\"}, \"node\", \"$1\", \"instance\", \"([^:]+)\"), \"node\", \"cluster-wide\", \"node\", \"\")) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1), \"severity\", \"Alerts\", \"\", \"\")",
+          "legendFormat": "{{ severity }}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Firing Alerts by Severity",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Running VMs of every operating system, and VMs with at least one BSODRisk alert. VMs that still wait for a node do not count as running.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No monitoring data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-2": {
+                  "index": 0,
+                  "text": "No running Windows VMs",
+                  "color": "blue"
+                },
+                "-1": {
+                  "index": 1,
+                  "text": "Alert rules not installed",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 7
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count(kubevirt_vmi_info{phase=\"running\", name=~\"$vm\", namespace=~\"$namespace\"}) or vector(0)",
+          "legendFormat": "Running VMs",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        },
+        {
+          "expr": "count(count by (name, namespace) (ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\"))) or on() (((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1))",
+          "legendFormat": "VMs with alerts",
+          "refId": "B",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "VMs: Running and With Alerts",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Running VMs of every operating system that block a node drain or an OpenShift upgrade until someone shuts them down. VMs with evictionStrategy None are not counted here: the gate audit finds them (Gate 6).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No VM data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 7
+      },
+      "id": 34,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "count(kubevirt_vmi_info{evictable=\"false\", phase=\"running\", name=~\"$vm\", namespace=~\"$namespace\"}) or on() (0 * max(kubevirt_vmi_info))",
+          "legendFormat": "VMs",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "VMs That Cannot Live-Migrate",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "One row per problem, the most serious first. KCS opens the Red Hat article, or the download page for a driver. Node: for a VM, where it runs. The same text appears in Alerting under the name in the Alert column, with more details. An empty table is only good news if \"Rules Installed\" above is green.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          },
+          "noValue": ""
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severity"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1-critical": {
+                        "index": 0,
+                        "text": "Critical",
+                        "color": "red"
+                      },
+                      "2-warning": {
+                        "index": 1,
+                        "text": "Warning",
+                        "color": "orange"
+                      },
+                      "3-info": {
+                        "index": 2,
+                        "text": "Info",
+                        "color": "blue"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Problem"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "BSODRisk_GuestCrash": {
+                        "index": 0,
+                        "text": "Windows crashed (BSOD)"
+                      },
+                      "BSODRisk_GuestUnexpectedRestart": {
+                        "index": 1,
+                        "text": "Windows restarted unexpectedly"
+                      },
+                      "BSODRisk_GuestDiskLatencyHigh": {
+                        "index": 2,
+                        "text": "Very slow disk, seen from inside Windows"
+                      },
+                      "BSODRisk_StorageLatencyHigh": {
+                        "index": 3,
+                        "text": "Very slow disk"
+                      },
+                      "BSODRisk_StorageLatencyBurst": {
+                        "index": 4,
+                        "text": "Short, extreme disk delay"
+                      },
+                      "BSODRisk_StorageLatencyElevated": {
+                        "index": 5,
+                        "text": "Slow disk"
+                      },
+                      "BSODRisk_StorageLatencyTrending": {
+                        "index": 6,
+                        "text": "Disk is getting slower"
+                      },
+                      "BSODRisk_StorageFabricStall": {
+                        "index": 7,
+                        "text": "Storage of a node hangs"
+                      },
+                      "BSODRisk_DriverVersionOutdated": {
+                        "index": 8,
+                        "text": "Outdated virtio-win driver"
+                      },
+                      "BSODRisk_DriverRestartPending": {
+                        "index": 9,
+                        "text": "Driver update waits for a restart"
+                      },
+                      "BSODRisk_LegacyDriverCollectorFallback": {
+                        "index": 10,
+                        "text": "Old monitoring script in Windows"
+                      },
+                      "BSODRisk_EvictionBlocked": {
+                        "index": 11,
+                        "text": "VM cannot live-migrate"
+                      },
+                      "BSODRisk_HeterogeneousCPUMigration": {
+                        "index": 12,
+                        "text": "VM moved between different CPU types"
+                      },
+                      "BSODRisk_AMDNodeRequiresMicrocodeVerification": {
+                        "index": 13,
+                        "text": "AMD microcode not confirmed"
+                      },
+                      "BSODRisk_VirtLauncherCPUThrottled": {
+                        "index": 14,
+                        "text": "VMs on a node reach their CPU limit"
+                      },
+                      "BSODRisk_HostCPUContention": {
+                        "index": 15,
+                        "text": "Node has too little CPU"
+                      },
+                      "BSODRisk_GuestCPUSaturation": {
+                        "index": 16,
+                        "text": "Windows uses all of its CPU"
+                      },
+                      "BSODRisk_GuestMemorySaturation": {
+                        "index": 17,
+                        "text": "Windows uses nearly all of its memory"
+                      },
+                      "BSODRisk_MemoryPressure": {
+                        "index": 18,
+                        "text": "VM uses nearly all of its memory"
+                      },
+                      "BSODRisk_PagefilePressure": {
+                        "index": 19,
+                        "text": "Windows pagefile is nearly full"
+                      },
+                      "BSODRisk_CrashDumpDisabled": {
+                        "index": 20,
+                        "text": "Crash dumps are turned off"
+                      },
+                      "BSODRisk_QGAServiceDown": {
+                        "index": 21,
+                        "text": "Guest agent does not run"
+                      },
+                      "BSODRisk_FleetEvidenceIncomplete": {
+                        "index": 22,
+                        "text": "Many checks have no result"
+                      },
+                      "BSODRisk_ExporterCollectionFailing": {
+                        "index": 23,
+                        "text": "Gate audit does not run"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "What to Do"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 480
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "BSODRisk_GuestCrash": {
+                        "index": 0,
+                        "text": "Collect the crash dump, then open cases with Red Hat and Microsoft."
+                      },
+                      "BSODRisk_GuestUnexpectedRestart": {
+                        "index": 1,
+                        "text": "Look for a new crash dump in C:\\Windows. If there is one, open a support case."
+                      },
+                      "BSODRisk_GuestDiskLatencyHigh": {
+                        "index": 2,
+                        "text": "Check the storage behind this VM now. Windows can crash if this lasts."
+                      },
+                      "BSODRisk_StorageLatencyHigh": {
+                        "index": 3,
+                        "text": "Check the storage behind this VM now. Windows can crash if this lasts."
+                      },
+                      "BSODRisk_StorageLatencyBurst": {
+                        "index": 4,
+                        "text": "Check the storage for events at that time. Consider a longer disk timeout in Windows."
+                      },
+                      "BSODRisk_StorageLatencyElevated": {
+                        "index": 5,
+                        "text": "Check the storage behind this VM before it gets worse."
+                      },
+                      "BSODRisk_StorageLatencyTrending": {
+                        "index": 6,
+                        "text": "Compare with yesterday: what changed in the storage or its load?"
+                      },
+                      "BSODRisk_StorageFabricStall": {
+                        "index": 7,
+                        "text": "Check the storage network and paths of this node. Crashes of VMs on it are probably a result."
+                      },
+                      "BSODRisk_DriverVersionOutdated": {
+                        "index": 8,
+                        "text": "Install virtio-win 1.9.57 or later in Windows, then restart it."
+                      },
+                      "BSODRisk_DriverRestartPending": {
+                        "index": 9,
+                        "text": "Restart Windows. Until then it runs the old driver."
+                      },
+                      "BSODRisk_LegacyDriverCollectorFallback": {
+                        "index": 10,
+                        "text": "Update bsod-textfile-collector.ps1 in this VM, so that the driver check fits this OpenShift release."
+                      },
+                      "BSODRisk_EvictionBlocked": {
+                        "index": 11,
+                        "text": "Find the reason under LiveMigratable: oc describe vmi. Until it is fixed, shut the VM down before node maintenance."
+                      },
+                      "BSODRisk_HeterogeneousCPUMigration": {
+                        "index": 12,
+                        "text": "Check that both nodes have the same CPU features. Run the audit and read Gate 4."
+                      },
+                      "BSODRisk_AMDNodeRequiresMicrocodeVerification": {
+                        "index": 13,
+                        "text": "Check the microcode version of this node. The alert text contains the command."
+                      },
+                      "BSODRisk_VirtLauncherCPUThrottled": {
+                        "index": 14,
+                        "text": "Raise or remove the CPU limit of the VMs on this node."
+                      },
+                      "BSODRisk_HostCPUContention": {
+                        "index": 15,
+                        "text": "Move VMs away from this node, or give them higher CPU requests."
+                      },
+                      "BSODRisk_GuestCPUSaturation": {
+                        "index": 16,
+                        "text": "Find the busy process in Task Manager. Add vCPUs if the load is normal."
+                      },
+                      "BSODRisk_GuestMemorySaturation": {
+                        "index": 17,
+                        "text": "Find the process that uses it in Task Manager. Add memory if the load is normal."
+                      },
+                      "BSODRisk_MemoryPressure": {
+                        "index": 18,
+                        "text": "Add memory to the VM, or reduce the load in Windows."
+                      },
+                      "BSODRisk_PagefilePressure": {
+                        "index": 19,
+                        "text": "Add memory to the VM, or make the pagefile larger."
+                      },
+                      "BSODRisk_CrashDumpDisabled": {
+                        "index": 20,
+                        "text": "Set CrashDumpEnabled to 7 (automatic). Without a dump, nobody can find the cause of a crash."
+                      },
+                      "BSODRisk_QGAServiceDown": {
+                        "index": 21,
+                        "text": "Start the QEMU-GA service in Windows and set it to start automatically."
+                      },
+                      "BSODRisk_FleetEvidenceIncomplete": {
+                        "index": 22,
+                        "text": "Install the guest agent and windows_exporter in more VMs. This is a gap in monitoring, not a crash risk."
+                      },
+                      "BSODRisk_ExporterCollectionFailing": {
+                        "index": 23,
+                        "text": "Read the log: oc -n openshift-cnv logs deploy/bsod-fleet-exporter"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "KCS"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open the Red Hat page",
+                    "url": "https://access.redhat.com/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "downloads/content/virtio-win": {
+                        "index": 0,
+                        "text": "Download"
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "^solutions/(.*)$",
+                      "result": {
+                        "index": 1,
+                        "text": "$1"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 12,
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Severity",
+            "desc": false
+          }
+        ],
+        "enablePagination": true
+      },
+      "targets": [
+        {
+          "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\") or ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node!=\"\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node=\"\"}, \"node\", \"$1\", \"instance\", \"([^:]+)\"), \"node\", \"cluster-wide\", \"node\", \"\"), \"severity\", \"1-critical\", \"severity\", \"critical\"), \"severity\", \"2-warning\", \"severity\", \"warning\"), \"severity\", \"3-info\", \"severity\", \"info\"), \"action\", \"$1\", \"alertname\", \"(.+)\"), \"kcs\", \"\", \"kcs\", \"N/A\"), \"kcs\", \"solutions/$1\", \"kcs\", \"([0-9]+)\"), \"kcs\", \"downloads/content/virtio-win\", \"alertname\", \"BSODRisk_DriverVersionOutdated\"), \"problem\", \"$1\", \"alertname\", \"(.+)\")",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(alertname|severity|namespace|name|node|kcs|problem|action)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "severity": 0,
+              "name": 1,
+              "namespace": 2,
+              "problem": 3,
+              "action": 4,
+              "kcs": 5,
+              "node": 6,
+              "alertname": 7
+            },
+            "renameByName": {
+              "severity": "Severity",
+              "name": "VM",
+              "namespace": "Namespace",
+              "problem": "Problem",
+              "action": "What to Do",
+              "kcs": "KCS",
+              "node": "Node",
+              "alertname": "Alert"
+            }
+          }
+        }
+      ],
+      "title": "Problems and What to Do",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 110,
+      "title": "3. Gate Audit: Are the VMs Configured Safely?",
+      "type": "row",
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "The gates check the settings of each Windows VM: boot disk, CPU, Hyper-V settings, size, drivers and more. bsod-fleet-exporter runs them regularly. Without it, run ./scripts/cnv-win-bsod-audit.sh <namespace> <vm> yourself. Installation: exporter/README.md.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3600
+              }
+            ]
+          },
+          "noValue": "No audit data"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 25
+      },
+      "id": 30,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "time() - max(bsod_evidence_exporter_last_collection_timestamp_seconds and on() (bsod_evidence_exporter_last_collection_success == 1))",
+          "legendFormat": "Time since the last audit",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "Last Gate Audit",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "description": "Risk level and number of findings per Windows VM. Empty if bsod-fleet-exporter does not run. To see which gates failed and how to fix them, run ./scripts/cnv-win-bsod-audit.sh <namespace> <vm>. Not Checked is not the same as passed.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Risk"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "CRITICAL": {
+                        "index": 0,
+                        "text": "Critical",
+                        "color": "dark-red"
+                      },
+                      "HIGH": {
+                        "index": 1,
+                        "text": "High",
+                        "color": "red"
+                      },
+                      "MEDIUM": {
+                        "index": 2,
+                        "text": "Medium",
+                        "color": "orange"
+                      },
+                      "LOW": {
+                        "index": 3,
+                        "text": "Low",
+                        "color": "yellow"
+                      },
+                      "PASS": {
+                        "index": 4,
+                        "text": "Pass",
+                        "color": "green"
+                      },
+                      "UNKNOWN": {
+                        "index": 5,
+                        "text": "Not known",
+                        "color": "#808080"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 18,
+        "x": 6,
+        "y": 25
+      },
+      "id": 31,
+      "options": {
+        "showHeader": true,
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "Failed",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "max by (exported_namespace, vm) (bsod_vm_finding_count{severity=\"fail\", vm=~\"$vm\", exported_namespace=~\"$namespace\"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~\"$vm\", exported_namespace=~\"$namespace\"}))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "refId": "A"
+        },
+        {
+          "expr": "max by (exported_namespace, vm) (bsod_vm_finding_count{severity=\"warn\", vm=~\"$vm\", exported_namespace=~\"$namespace\"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~\"$vm\", exported_namespace=~\"$namespace\"}))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "refId": "B"
+        },
+        {
+          "expr": "max by (exported_namespace, vm) (bsod_vm_finding_count{severity=\"unknown\", vm=~\"$vm\", exported_namespace=~\"$namespace\"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~\"$vm\", exported_namespace=~\"$namespace\"}))",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "",
+          "refId": "C"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "vm": 0,
+              "exported_namespace": 1,
+              "tier": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5
+            },
+            "renameByName": {
+              "vm": "VM",
+              "exported_namespace": "Namespace",
+              "tier": "Risk",
+              "Value #A": "Failed",
+              "Value #B": "Warnings",
+              "Value #C": "Not Checked"
+            }
+          }
+        }
+      ],
+      "title": "Gate Results by VM",
+      "type": "table"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 101,
+      "title": "Details: Alerts by VM, Namespace and Node",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Number of active BSOD risk alerts per VM. Each cell shows one VM with at least one firing alert. Color intensity: yellow=1, orange=2, red=3+. Only VM-scoped alerts appear here; node-level alerts are shown separately below. Shows the 50 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
+                  },
+                  {
+                    "color": "red",
+                    "value": 3
+                  }
+                ]
+              },
+              "noValue": "No monitoring data",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-2": {
+                      "index": 0,
+                      "text": "No running Windows VMs",
+                      "color": "blue"
+                    },
+                    "-1": {
+                      "index": 1,
+                      "text": "Alert rules not installed",
+                      "color": "orange"
+                    },
+                    "0": {
+                      "index": 2,
+                      "text": "None firing",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 34
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "text": {
+              "titleSize": 18,
+              "valueSize": 28
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(50, label_join(count by (name, namespace) (ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\")), \"vm\", \"/\", \"namespace\", \"name\")) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1), \"vm\", \"VMs\", \"\", \"\")",
+              "legendFormat": "{{ vm }}",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "title": "Per-VM Active BSOD Alerts",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Count of VMs with at least one active BSODRisk alert, grouped by namespace. Only VM-scoped alerts are counted (node and cluster alerts excluded).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 3
+                  }
+                ]
+              },
+              "noValue": "No monitoring data",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-2": {
+                      "index": 0,
+                      "text": "No running Windows VMs",
+                      "color": "blue"
+                    },
+                    "-1": {
+                      "index": 1,
+                      "text": "Alert rules not installed",
+                      "color": "orange"
+                    },
+                    "0": {
+                      "index": 2,
+                      "text": "None firing",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 0,
+            "y": 42
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "targets": [
+            {
+              "expr": "count by (namespace) (count by (name, namespace) (ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name!=\"\", name=~\"$vm\", namespace=~\"$namespace\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name!=\"\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\"), \"name\", \"$1\", \"vm_name\", \"(.+)\"))) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1), \"namespace\", \"Namespaces\", \"\", \"\")",
+              "legendFormat": "{{ namespace }}",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "title": "VMs with Active Alerts by Namespace",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Alerts about a node or the whole cluster, for example storage stalls, CPU contention or AMD microcode. They can affect every VM on that node. Alerts about a single VM are not counted here.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
+                  }
+                ]
+              },
+              "noValue": "No monitoring data",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "-1": {
+                      "index": 0,
+                      "text": "Alert rules not installed",
+                      "color": "orange"
+                    },
+                    "0": {
+                      "index": 1,
+                      "text": "None firing",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 12,
+            "y": 42
+          },
+          "id": 11,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "targets": [
+            {
+              "expr": "count by (node) (ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node!=\"\"} or label_replace(label_replace(ALERTS{alertname=~\"BSODRisk_.*\", alertstate=\"firing\", name=\"\", vm_name=\"\", node=\"\"}, \"node\", \"$1\", \"instance\", \"([^:]+)\"), \"node\", \"cluster-wide\", \"node\", \"\")) or on() label_replace((0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk.*[.]rules\"})) or on() (0 * max(prometheus_rule_group_rules) - 1), \"node\", \"Nodes\", \"\", \"\")",
+              "legendFormat": "{{ node }}",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "title": "Node and Cluster Alerts",
+          "type": "stat"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 105,
+      "title": "Details: Drivers and Windows Settings",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "The virtio-win package version is the one that Red Hat publishes. The driver build is the number in Device Manager and does not match a download. Status: Outdated = too old for this OpenShift release. Restart Windows = a driver update waits for a restart, and the old driver still runs. Not known = no usable package version, for example when MTV installed the drivers. Needs windows_exporter with bsod-textfile-collector.ps1 in the guests, see windows-exporter/README.md.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "align": "auto",
+                "displayMode": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Status"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "OK": {
+                            "color": "green",
+                            "text": "OK"
+                          },
+                          "Outdated": {
+                            "color": "red",
+                            "text": "Outdated"
+                          },
+                          "Restart Windows": {
+                            "color": "orange",
+                            "text": "Restart Windows"
+                          },
+                          "Not known": {
+                            "color": "#808080",
+                            "text": "Not known"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 35
+          },
+          "id": 8,
+          "options": {
+            "footer": {
+              "enablePagination": false,
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Status"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "label_replace(max by (vm_namespace, vm_name, version, status, build) ((\n  label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) (bsod_virtio_driver_outdated{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} == 1), \"status\", \"Outdated\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) (bsod_virtio_restart_pending{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} == 1), \"status\", \"Restart Windows\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) bsod_virtio_driver_outdated{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"status\", \"OK\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace(max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}), \"status\", \"Not known\", \"vm_name\", \".*\")\n) * on(vm_namespace, vm_name) group_left(build) max by (vm_namespace, vm_name, build) (label_replace(bsod_virtio_driver_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} >= bool 0, \"build\", \"$1\", \"version\", \"(.+)\"))), \"version\", \"Not known\", \"version\", \"unknown\")",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true,
+                  "__name__": true,
+                  "container": true,
+                  "endpoint": true,
+                  "instance": true,
+                  "job": true,
+                  "pod": true,
+                  "prometheus": true,
+                  "service": true
+                },
+                "indexByName": {
+                  "vm_name": 0,
+                  "vm_namespace": 1,
+                  "version": 2,
+                  "status": 3,
+                  "build": 4
+                },
+                "renameByName": {
+                  "vm_name": "VM",
+                  "vm_namespace": "Namespace",
+                  "version": "virtio-win Package",
+                  "status": "Status",
+                  "build": "Driver Build"
+                }
+              }
+            }
+          ],
+          "title": "VirtIO Driver Versions by VM (windows_exporter)",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Settings that decide whether a crash can be avoided or explained. Crash Dump: Automatic, Kernel or Complete is good. Disk Timeout: 60 seconds is the Windows default, 180 or more is recommended (KCS-7132512). Last Restart: compare it with your maintenance times. Only VMs with windows_exporter are listed.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Crash Dump"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "index": 0,
+                            "text": "Off",
+                            "color": "red"
+                          },
+                          "1": {
+                            "index": 1,
+                            "text": "Complete",
+                            "color": "green"
+                          },
+                          "2": {
+                            "index": 2,
+                            "text": "Kernel",
+                            "color": "green"
+                          },
+                          "3": {
+                            "index": 3,
+                            "text": "Small only",
+                            "color": "orange"
+                          },
+                          "7": {
+                            "index": 4,
+                            "text": "Automatic",
+                            "color": "green"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Disk Timeout"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "thresholds"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "orange",
+                          "value": null
+                        },
+                        {
+                          "color": "green",
+                          "value": 180
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Guest Agent"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-background",
+                      "mode": "basic"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "0": {
+                            "index": 0,
+                            "text": "Not running",
+                            "color": "red"
+                          },
+                          "1": {
+                            "index": 1,
+                            "text": "Running",
+                            "color": "green"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Last Restart"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "dateTimeFromNow"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 44
+          },
+          "id": 32,
+          "options": {
+            "showHeader": true,
+            "enablePagination": true,
+            "sortBy": [
+              {
+                "displayName": "Last Restart",
+                "desc": true
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "max by (vm_namespace, vm_name) (bsod_crashdump_enabled{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            },
+            {
+              "expr": "min by (vm_namespace, vm_name) (bsod_io_timeout_value{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "B"
+            },
+            {
+              "expr": "min by (vm_namespace, vm_name) (bsod_qga_service_running{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "C"
+            },
+            {
+              "expr": "max by (vm_namespace, vm_name) (windows_system_boot_time_timestamp_seconds{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) * 1000",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "D"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "vm_name": 0,
+                  "vm_namespace": 1,
+                  "Value #A": 2,
+                  "Value #B": 3,
+                  "Value #C": 4,
+                  "Value #D": 5
+                },
+                "renameByName": {
+                  "vm_name": "VM",
+                  "vm_namespace": "Namespace",
+                  "Value #A": "Crash Dump",
+                  "Value #B": "Disk Timeout",
+                  "Value #C": "Guest Agent",
+                  "Value #D": "Last Restart"
+                }
+              }
+            }
+          ],
+          "title": "Windows Settings by VM",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "These VMs have no windows_exporter, or it does not report. Their drivers, crash dump settings and restarts are not known. To install it: scripts/cnv-windows-exporter-fleet-install.sh. To check them once without installing it: scripts/cnv-qga-fleet-collect.sh.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "id": 33,
+          "options": {
+            "showHeader": true,
+            "enablePagination": true,
+            "sortBy": [
+              {
+                "displayName": "VM",
+                "desc": false
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "max by (vm_name, vm_namespace) (label_replace(label_replace((count by (name, namespace) (kubevirt_vmi_info{phase=\"running\", os=~\"windows|win.*\", name=~\"$vm\", namespace=~\"$namespace\"} or kubevirt_vmi_info{phase=\"running\", guest_os_name=\"Microsoft Windows\", name=~\"$vm\", namespace=~\"$namespace\"})) unless on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"name\", \"$1\", \"vm_name\", \"(.+)\"), \"namespace\", \"$1\", \"vm_namespace\", \"(.+)\")), \"vm_name\", \"$1\", \"name\", \"(.+)\"), \"vm_namespace\", \"$1\", \"namespace\", \"(.+)\"))",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true
+                },
+                "indexByName": {
+                  "vm_name": 0,
+                  "vm_namespace": 1
+                },
+                "renameByName": {
+                  "vm_name": "VM",
+                  "vm_namespace": "Namespace"
+                }
+              }
+            }
+          ],
+          "title": "Windows VMs Not Monitored From Inside",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 106,
+      "title": "Details: Live Migration and CPU Types",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "To see the reason, run: oc describe vmi <vm> -n <namespace>, and read the condition LiveMigratable.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 36
+          },
+          "id": 35,
+          "options": {
+            "showHeader": true,
+            "enablePagination": true,
+            "sortBy": [
+              {
+                "displayName": "Node",
+                "desc": false
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "max by (name, namespace, node, guest_os_name) (kubevirt_vmi_info{evictable=\"false\", phase=\"running\", name=~\"$vm\", namespace=~\"$namespace\"})",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true
+                },
+                "indexByName": {
+                  "name": 0,
+                  "namespace": 1,
+                  "node": 2,
+                  "guest_os_name": 3
+                },
+                "renameByName": {
+                  "name": "VM",
+                  "namespace": "Namespace",
+                  "node": "Node",
+                  "guest_os_name": "Operating System"
+                }
+              }
+            }
+          ],
+          "title": "VMs That Block Node Maintenance",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Number of worker nodes per CPU vendor. Only vendors that the cluster has are shown. This panel only informs. A cluster with AMD and Intel nodes has a higher BSOD risk during live migration (CLOCK_WATCHDOG_TIMEOUT, MACHINE_CHECK_EXCEPTION). Needs the KubeVirt cpu-vendor node labels in kube-state-metrics (default on OCP 4.14+).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              },
+              "noValue": "No data (CPU-vendor labels not exposed)"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 0,
+            "y": 44
+          },
+          "id": 13,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "targets": [
+            {
+              "expr": "count by (vendor) ((label_replace(kube_node_labels{label_cpu_vendor_node_kubevirt_io_intel=\"true\"}, \"vendor\", \"Intel\", \"\", \"\") or label_replace(kube_node_labels{label_cpu_vendor_node_kubevirt_io_amd=\"true\"}, \"vendor\", \"AMD\", \"\", \"\")) and on(node) kube_node_role{role=\"worker\"})",
+              "legendFormat": "{{ vendor }} nodes",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "title": "Node CPU Vendor Distribution",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Number of groups of nodes with different CPU features. It also finds different generations of one vendor, not only AMD next to Intel. It compares five features, so similar generations can look alike. With 2 or more, live migration carries a higher BSOD risk. Not known: the CPU labels of the nodes are not available in Prometheus.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Not known",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "All nodes alike",
+                      "index": 1
+                    },
+                    "-1": {
+                      "text": "Recording rules not installed",
+                      "index": 2,
+                      "color": "orange"
+                    }
+                  }
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
+                  }
+                ]
+              },
+              "noValue": "No monitoring data"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 12,
+            "x": 12,
+            "y": 44
+          },
+          "id": 14,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto"
+          },
+          "targets": [
+            {
+              "expr": "max(bsod:cluster_cpu_model_count:gauge) or on() (0 * max(prometheus_rule_group_rules{rule_group=~\".*;bsod-risk[.]recording\"})) or on() (0 * max(prometheus_rule_group_rules) - 1)",
+              "legendFormat": "CPU types",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "title": "Different CPU Types in the Cluster",
+          "type": "stat"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 103,
+      "title": "Details: Storage Latency",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Average time per disk operation of each VM disk, for reads or writes, whichever is slower. The alerts use the same comparison. Amber marks the 0.5s sustained WARN threshold and red the 1.0s CRITICAL threshold used by BSODRisk_StorageLatencyElevated / BSODRisk_StorageLatencyHigh. These are deliberately far below the 60s VirtIO IoTimeoutValue: what causes MEMORY_MANAGEMENT (0x1A) is a TAIL spike during a storage brownout, so an hourly mean anywhere near 60s means the guest has already bugchecked. Sourced from shared/storage-latency-thresholds.json (KCS-7132512). Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Latency (seconds)",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.5
+                  },
+                  {
+                    "color": "red",
+                    "value": 1.0
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 37
+          },
+          "id": 6,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, max by (name, namespace, drive) (label_replace(sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_read_times_seconds_total{name=~\"$vm\", namespace=~\"$namespace\"}[5m])) / sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_iops_read_total{name=~\"$vm\", namespace=~\"$namespace\"}[5m])) > 0, \"direction\", \"read\", \"\", \"\") or label_replace(sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_write_times_seconds_total{name=~\"$vm\", namespace=~\"$namespace\"}[5m])) / sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_iops_write_total{name=~\"$vm\", namespace=~\"$namespace\"}[5m])) > 0, \"direction\", \"write\", \"\", \"\")))",
+              "legendFormat": "{{ namespace }}/{{ name }}/{{ drive }}",
+              "refId": "A"
+            }
+          ],
+          "title": "VM Disk Latency (avg per I/O, slower of read and write)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Mirrors BSODRisk_StorageLatencyTrending. Worst-direction series (max of read and write) so the panel matches the alert exactly. Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Ratio (1h/24h)",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1.5
+                  }
+                ]
+              },
+              "noValue": "Awaiting 24h baseline"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 45
+          },
+          "id": 9,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, bsod:vmi_disk_latency:worst_1h{name=~\"$vm\", namespace=~\"$namespace\"} / bsod:vmi_disk_latency:worst_24h{name=~\"$vm\", namespace=~\"$namespace\"} > 0)",
+              "legendFormat": "{{ namespace }}/{{ name }}",
+              "refId": "A"
+            }
+          ],
+          "title": "Storage Latency Trend (1h / 24h ratio, worst direction)",
+          "type": "timeseries"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "id": 104,
+      "title": "Details: Memory and CPU Use",
+      "type": "row",
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Memory in use inside the guest, as a share of the memory of the VM. The memory alert starts at 85%, for Windows VMs. A VM that does not report its memory use is missing here. Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Utilization",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 38
+          },
+          "id": 7,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, kubevirt_vmi_memory_used_bytes{name=~\"$vm\", namespace=~\"$namespace\"} / on(name, namespace) kubevirt_vmi_memory_domain_bytes{name=~\"$vm\", namespace=~\"$namespace\"})",
+              "legendFormat": "{{namespace}}/{{name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "VM Memory Utilization (Guest / Domain)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Windows pagefile utilization per VM (requires windows_exporter with pagefile collector). Values above 90% (yellow threshold) amplify BSOD risk when combined with slow storage. Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Utilization",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.9
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 38
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, (windows_pagefile_limit_bytes{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} - windows_pagefile_free_bytes{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) / windows_pagefile_limit_bytes{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "legendFormat": "{{vm_name}} ({{file}})",
+              "refId": "A"
+            }
+          ],
+          "title": "Pagefile Pressure (windows_exporter)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Guest-observed CPU utilization (100% minus the idle-mode share of windows_cpu_time_total). Requires windows_exporter with the cpu collector (enabled by default and by install-windows-exporter.ps1). Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Utilization",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 90
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 46
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, 100 - (100 * avg by (vm_name, vm_namespace) (rate(windows_cpu_time_total{mode=\"idle\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}[5m]))))",
+              "legendFormat": "{{vm_namespace}}/{{vm_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Guest CPU Utilization (windows_exporter)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "description": "Guest-observed physical memory utilization (100% minus free/total, from windows_exporter's memory collector). Distinct from the 'Windows VM Memory Utilization (Guest / Domain)' panel above, which is the hypervisor's ballooned-domain view. Requires windows_exporter with the memory collector (enabled by default and by install-windows-exporter.ps1). Shows the 20 highest at each moment; choose a VM above to see it.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisLabel": "Utilization",
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "showPoints": "auto",
+                "spanNulls": false,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 90
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 46
+          },
+          "id": 18,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(20, 100 - (100 * windows_memory_physical_free_bytes{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} / windows_memory_physical_total_bytes{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}))",
+              "legendFormat": "{{vm_namespace}}/{{vm_name}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Guest Physical Memory Utilization (windows_exporter)",
+          "type": "timeseries"
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "id": 107,
+      "title": "Details: Crashes and Risk Factors",
+      "type": "row",
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Guest Monitoring Reachable (1 = yes, 0 = no)",
+          "description": "Whether windows_exporter in the guest answers. A drop to 0 can mean a crash, but also a restart, a stopped service or a network problem. BSODRisk_GuestUnexpectedRestart fires if the VM also started again within 10 minutes. Shows up to 20 VMs, unreachable ones first.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 39
+          },
+          "id": 16,
+          "targets": [
+            {
+              "expr": "bottomk(20, up{job=~\"bsod-windows-exporter.*\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "legendFormat": "{{vm_namespace}}/{{vm_name}}",
+              "refId": "A"
+            },
+            {
+              "expr": "ALERTS{alertname=\"BSODRisk_GuestUnexpectedRestart\", alertstate=\"firing\", vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}",
+              "legendFormat": "{{vm_name}}: unexpected restart alert",
+              "refId": "B"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "spanNulls": false
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "DOWN",
+                      "color": "red"
+                    }
+                  }
+                },
+                {
+                  "type": "value",
+                  "options": {
+                    "1": {
+                      "text": "UP",
+                      "color": "green"
+                    }
+                  }
+                }
+              ],
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "last"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Per-VM Risk Factor Count",
+          "description": "0 to 3, one point each for: outdated virtio-win driver, disk timeout (IoTimeoutValue) of 60 seconds or less, and crash dumps turned off. A high number is not a crash prediction. Needs windows_exporter in the guest. Shows the 20 highest at each moment; choose a VM above to see it.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 39
+          },
+          "id": 15,
+          "targets": [
+            {
+              "expr": "topk(20, bsod:vm_risk_factor_count:gauge{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"})",
+              "legendFormat": "{{vm_namespace}}/{{vm_name}}",
+              "refId": "A"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 20,
+                "spanNulls": true,
+                "axisSoftMin": 0,
+                "axisSoftMax": 3
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "orange",
+                    "value": 2
+                  },
+                  {
+                    "color": "red",
+                    "value": 3
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "last"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "bsod",
+    "openshift-virtualization",
+    "cnv"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "default",
+          "value": "default"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Data Source",
+        "multi": false,
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "queryValue": "",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(kubevirt_vmi_info, namespace)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Namespace",
+        "multi": true,
+        "name": "namespace",
+        "options": [],
+        "query": "label_values(kubevirt_vmi_info, namespace)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "allValue": ".*"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(kubevirt_vmi_info{namespace=~\"$namespace\"}, name)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "VM",
+        "multi": true,
+        "name": "vm",
+        "options": [],
+        "query": "label_values(kubevirt_vmi_info{namespace=~\"$namespace\"}, name)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "allValue": ".*"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "BSOD Risk Overview",
+  "uid": "bsod-risk-overview",
+  "version": 1
+}

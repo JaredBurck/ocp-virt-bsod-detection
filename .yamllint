@@ -1,0 +1,8 @@
+# Real mistakes only: syntax (always checked), duplicate keys, bad indentation.
+# Long lines are fine: alert queries and descriptions need them.
+ignore: [.cache/, .public-export/, .venv/, venv/, env/]
+rules:
+  key-duplicates: enable
+  indentation:
+    spaces: consistent
+    indent-sequences: whatever
