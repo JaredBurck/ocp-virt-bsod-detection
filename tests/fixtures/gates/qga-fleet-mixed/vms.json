@@ -1,0 +1,238 @@
+{
+  "items": [
+    {
+      "apiVersion": "kubevirt.io/v1",
+      "kind": "VirtualMachine",
+      "metadata": {
+        "name": "vm-qga-ok",
+        "namespace": "bsod-test",
+        "labels": {
+          "vm.kubevirt.io/os": "windows2k22",
+          "app.kubernetes.io/part-of": "bsod-test",
+          "bsod-test/scenario": "qga-fleet-mixed"
+        },
+        "annotations": {
+          "vm.kubevirt.io/os": "windows2k22"
+        }
+      },
+      "spec": {
+        "runStrategy": "Always",
+        "template": {
+          "metadata": {
+            "annotations": {
+              "vm.kubevirt.io/os": "windows2k22"
+            },
+            "labels": {
+              "kubevirt.io/domain": "vm-qga-ok",
+              "vm.kubevirt.io/os": "windows2k22"
+            }
+          },
+          "spec": {
+            "architecture": "amd64",
+            "domain": {
+              "clock": {
+                "timer": {
+                  "hpet": { "present": false },
+                  "hyperv": {},
+                  "pit": { "tickPolicy": "delay" },
+                  "rtc": { "tickPolicy": "catchup" }
+                },
+                "utc": {}
+              },
+              "cpu": { "cores": 1, "sockets": 1, "threads": 1, "model": "host-model" },
+              "devices": {
+                "disks": [
+                  { "name": "rootdisk", "bootOrder": 1, "disk": { "bus": "virtio" } },
+                  { "name": "virtiocontainerdisk", "cdrom": { "bus": "sata" } }
+                ],
+                "interfaces": [
+                  { "name": "default", "masquerade": {}, "model": "virtio" }
+                ]
+              },
+              "features": {
+                "acpi": {},
+                "apic": {},
+                "hyperv": {
+                  "frequencies": {}, "ipi": {}, "reenlightenment": {}, "relaxed": {},
+                  "reset": {}, "runtime": {}, "spinlocks": { "spinlocks": 8191 },
+                  "synic": {}, "synictimer": { "direct": {} }, "tlbflush": {},
+                  "vapic": {}, "vpindex": {}
+                },
+                "smm": {}
+              },
+              "firmware": {
+                "bootloader": { "efi": { "persistent": true, "secureBoot": true } }
+              },
+              "machine": { "type": "q35" },
+              "memory": { "guest": "4Gi" },
+              "resources": { "requests": { "memory": "4Gi" } }
+            },
+            "evictionStrategy": "LiveMigrate",
+            "networks": [ { "name": "default", "pod": {} } ],
+            "terminationGracePeriodSeconds": 3600,
+            "volumes": [
+              { "name": "rootdisk", "persistentVolumeClaim": { "claimName": "vm-qga-ok-rootdisk" } },
+              { "name": "virtiocontainerdisk", "containerDisk": { "image": "registry.redhat.io/container-native-virtualization/virtio-win-rhel9@sha256:17b76af03fe7a3f45d63b3e8a9a2ddc3231100619d0e158f73997916580dec68" } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "kubevirt.io/v1",
+      "kind": "VirtualMachine",
+      "metadata": {
+        "name": "vm-qga-warn",
+        "namespace": "bsod-test",
+        "labels": {
+          "vm.kubevirt.io/os": "windows2k22",
+          "app.kubernetes.io/part-of": "bsod-test",
+          "bsod-test/scenario": "qga-fleet-mixed"
+        },
+        "annotations": {
+          "vm.kubevirt.io/os": "windows2k22"
+        }
+      },
+      "spec": {
+        "runStrategy": "Always",
+        "template": {
+          "metadata": {
+            "annotations": {
+              "vm.kubevirt.io/os": "windows2k22"
+            },
+            "labels": {
+              "kubevirt.io/domain": "vm-qga-warn",
+              "vm.kubevirt.io/os": "windows2k22"
+            }
+          },
+          "spec": {
+            "architecture": "amd64",
+            "domain": {
+              "clock": {
+                "timer": {
+                  "hpet": { "present": false },
+                  "hyperv": {},
+                  "pit": { "tickPolicy": "delay" },
+                  "rtc": { "tickPolicy": "catchup" }
+                },
+                "utc": {}
+              },
+              "cpu": { "cores": 1, "sockets": 1, "threads": 1, "model": "host-model" },
+              "devices": {
+                "disks": [
+                  { "name": "rootdisk", "bootOrder": 1, "disk": { "bus": "virtio" } },
+                  { "name": "virtiocontainerdisk", "cdrom": { "bus": "sata" } }
+                ],
+                "interfaces": [
+                  { "name": "default", "masquerade": {}, "model": "virtio" }
+                ]
+              },
+              "features": {
+                "acpi": {},
+                "apic": {},
+                "hyperv": {
+                  "frequencies": {}, "ipi": {}, "reenlightenment": {}, "relaxed": {},
+                  "reset": {}, "runtime": {}, "spinlocks": { "spinlocks": 8191 },
+                  "synic": {}, "synictimer": { "direct": {} }, "tlbflush": {},
+                  "vapic": {}, "vpindex": {}
+                },
+                "smm": {}
+              },
+              "firmware": {
+                "bootloader": { "efi": { "persistent": true, "secureBoot": true } }
+              },
+              "machine": { "type": "q35" },
+              "memory": { "guest": "4Gi" },
+              "resources": { "requests": { "memory": "4Gi" } }
+            },
+            "evictionStrategy": "LiveMigrate",
+            "networks": [ { "name": "default", "pod": {} } ],
+            "terminationGracePeriodSeconds": 3600,
+            "volumes": [
+              { "name": "rootdisk", "persistentVolumeClaim": { "claimName": "vm-qga-warn-rootdisk" } },
+              { "name": "virtiocontainerdisk", "containerDisk": { "image": "registry.redhat.io/container-native-virtualization/virtio-win-rhel9@sha256:17b76af03fe7a3f45d63b3e8a9a2ddc3231100619d0e158f73997916580dec68" } }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "kubevirt.io/v1",
+      "kind": "VirtualMachine",
+      "metadata": {
+        "name": "vm-qga-stopped",
+        "namespace": "bsod-test",
+        "labels": {
+          "vm.kubevirt.io/os": "windows2k22",
+          "app.kubernetes.io/part-of": "bsod-test",
+          "bsod-test/scenario": "qga-fleet-mixed"
+        },
+        "annotations": {
+          "vm.kubevirt.io/os": "windows2k22"
+        }
+      },
+      "spec": {
+        "runStrategy": "Halted",
+        "template": {
+          "metadata": {
+            "annotations": {
+              "vm.kubevirt.io/os": "windows2k22"
+            },
+            "labels": {
+              "kubevirt.io/domain": "vm-qga-stopped",
+              "vm.kubevirt.io/os": "windows2k22"
+            }
+          },
+          "spec": {
+            "architecture": "amd64",
+            "domain": {
+              "clock": {
+                "timer": {
+                  "hpet": { "present": false },
+                  "hyperv": {},
+                  "pit": { "tickPolicy": "delay" },
+                  "rtc": { "tickPolicy": "catchup" }
+                },
+                "utc": {}
+              },
+              "cpu": { "cores": 1, "sockets": 1, "threads": 1, "model": "host-model" },
+              "devices": {
+                "disks": [
+                  { "name": "rootdisk", "bootOrder": 1, "disk": { "bus": "virtio" } },
+                  { "name": "virtiocontainerdisk", "cdrom": { "bus": "sata" } }
+                ],
+                "interfaces": [
+                  { "name": "default", "masquerade": {}, "model": "virtio" }
+                ]
+              },
+              "features": {
+                "acpi": {},
+                "apic": {},
+                "hyperv": {
+                  "frequencies": {}, "ipi": {}, "reenlightenment": {}, "relaxed": {},
+                  "reset": {}, "runtime": {}, "spinlocks": { "spinlocks": 8191 },
+                  "synic": {}, "synictimer": { "direct": {} }, "tlbflush": {},
+                  "vapic": {}, "vpindex": {}
+                },
+                "smm": {}
+              },
+              "firmware": {
+                "bootloader": { "efi": { "persistent": true, "secureBoot": true } }
+              },
+              "machine": { "type": "q35" },
+              "memory": { "guest": "4Gi" },
+              "resources": { "requests": { "memory": "4Gi" } }
+            },
+            "evictionStrategy": "LiveMigrate",
+            "networks": [ { "name": "default", "pod": {} } ],
+            "terminationGracePeriodSeconds": 3600,
+            "volumes": [
+              { "name": "rootdisk", "persistentVolumeClaim": { "claimName": "vm-qga-stopped-rootdisk" } },
+              { "name": "virtiocontainerdisk", "containerDisk": { "image": "registry.redhat.io/container-native-virtualization/virtio-win-rhel9@sha256:17b76af03fe7a3f45d63b3e8a9a2ddc3231100619d0e158f73997916580dec68" } }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

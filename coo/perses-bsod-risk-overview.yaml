@@ -1,0 +1,1901 @@
+# Generated from dashboards/bsod-risk-overview.json. Do not edit: run scripts/generate-dashboard-artifacts.sh
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  name: bsod-risk-overview
+  namespace: openshift-cluster-observability-operator
+spec:
+  config:
+    display:
+      name: BSOD Risk Overview
+      description: BSOD risk posture for OpenShift Virtualization Windows VMs. Surfaces BSODRisk_* PrometheusRule alerts separated by scope (VM-level, node-level), fleet readiness, storage latency trends, and guest-side metrics (windows_exporter).
+    duration: 6h
+    variables:
+    - kind: ListVariable
+      spec:
+        name: namespace
+        display:
+          name: Namespace
+        allowAllValue: true
+        allowMultiple: true
+        defaultValue: $__all
+        customAllValue: .*
+        sort: alphabetical-asc
+        plugin:
+          kind: PrometheusLabelValuesVariable
+          spec:
+            datasource:
+              kind: PrometheusDatasource
+              name: bsod-thanos-querier-datasource
+            labelName: namespace
+            matchers:
+            - kubevirt_vmi_info
+    - kind: ListVariable
+      spec:
+        name: vm
+        display:
+          name: VM
+        allowAllValue: true
+        allowMultiple: true
+        defaultValue: $__all
+        customAllValue: .*
+        sort: alphabetical-asc
+        plugin:
+          kind: PrometheusLabelValuesVariable
+          spec:
+            datasource:
+              kind: PrometheusDatasource
+              name: bsod-thanos-querier-datasource
+            labelName: name
+            matchers:
+            - kubevirt_vmi_info{namespace=~"$namespace"}
+    links:
+    - name: KCS 7132512 - Storage Latency
+      url: https://access.redhat.com/solutions/7132512
+      targetBlank: true
+    - name: KCS 7141291 - virtio-win Baseline
+      url: https://access.redhat.com/solutions/7141291
+      targetBlank: true
+    - name: KCS 7132511 - CPU/Migration
+      url: https://access.redhat.com/solutions/7132511
+      targetBlank: true
+    layouts:
+    - kind: Grid
+      spec:
+        display:
+          title: '1. Monitoring Status: Can This Page Be Trusted?'
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 12
+          height: 5
+          content:
+            $ref: '#/spec/panels/p20'
+        - x: 12
+          y: 0
+          width: 4
+          height: 5
+          content:
+            $ref: '#/spec/panels/p21_1'
+        - x: 16
+          y: 0
+          width: 4
+          height: 5
+          content:
+            $ref: '#/spec/panels/p21_2'
+        - x: 20
+          y: 0
+          width: 4
+          height: 5
+          content:
+            $ref: '#/spec/panels/p21_3'
+    - kind: Grid
+      spec:
+        display:
+          title: 2. What Needs Attention?
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 6
+          height: 5
+          content:
+            $ref: '#/spec/panels/p1'
+        - x: 6
+          y: 0
+          width: 6
+          height: 5
+          content:
+            $ref: '#/spec/panels/p2'
+        - x: 12
+          y: 0
+          width: 6
+          height: 5
+          content:
+            $ref: '#/spec/panels/p5'
+        - x: 18
+          y: 0
+          width: 6
+          height: 5
+          content:
+            $ref: '#/spec/panels/p34'
+        - x: 0
+          y: 5
+          width: 24
+          height: 12
+          content:
+            $ref: '#/spec/panels/p12'
+    - kind: Grid
+      spec:
+        display:
+          title: '3. Gate Audit: Are the VMs Configured Safely?'
+          collapse:
+            open: true
+        items:
+        - x: 0
+          y: 0
+          width: 6
+          height: 8
+          content:
+            $ref: '#/spec/panels/p30'
+        - x: 6
+          y: 0
+          width: 18
+          height: 8
+          content:
+            $ref: '#/spec/panels/p31'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Alerts by VM, Namespace and Node'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 8
+          content:
+            $ref: '#/spec/panels/p3'
+        - x: 0
+          y: 8
+          width: 12
+          height: 6
+          content:
+            $ref: '#/spec/panels/p4'
+        - x: 12
+          y: 8
+          width: 12
+          height: 6
+          content:
+            $ref: '#/spec/panels/p11'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Drivers and Windows Settings'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 9
+          content:
+            $ref: '#/spec/panels/p8'
+        - x: 0
+          y: 9
+          width: 24
+          height: 9
+          content:
+            $ref: '#/spec/panels/p32'
+        - x: 0
+          y: 18
+          width: 24
+          height: 6
+          content:
+            $ref: '#/spec/panels/p33'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Live Migration and CPU Types'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 8
+          content:
+            $ref: '#/spec/panels/p35'
+        - x: 0
+          y: 8
+          width: 12
+          height: 6
+          content:
+            $ref: '#/spec/panels/p13'
+        - x: 12
+          y: 8
+          width: 12
+          height: 6
+          content:
+            $ref: '#/spec/panels/p14'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Storage Latency'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 24
+          height: 8
+          content:
+            $ref: '#/spec/panels/p6'
+        - x: 0
+          y: 8
+          width: 24
+          height: 8
+          content:
+            $ref: '#/spec/panels/p9'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Memory and CPU Use'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p7'
+        - x: 12
+          y: 0
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p10'
+        - x: 0
+          y: 8
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p17'
+        - x: 12
+          y: 8
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p18'
+    - kind: Grid
+      spec:
+        display:
+          title: 'Details: Crashes and Risk Factors'
+          collapse:
+            open: false
+        items:
+        - x: 0
+          y: 0
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p16'
+        - x: 12
+          y: 0
+          width: 12
+          height: 8
+          content:
+            $ref: '#/spec/panels/p15'
+    panels:
+      p20:
+        kind: Panel
+        spec:
+          display:
+            name: Rules Installed
+            description: The panels below need these rules. If they are not installed, an empty panel does not mean that all is well. See alerts/README.md for the installation.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#f2495c'
+                steps:
+                - value: 1
+                  color: '#73bf69'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: Not installed
+              - kind: Range
+                spec:
+                  from: 1
+                  to: 1000
+                  result:
+                    value: Installed
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(prometheus_rule_group_rules{rule_group=~".*;bsod-risk[.]rules"}) or on() (0 * max(prometheus_rule_group_rules)))[1m:1m] @ end())
+                  seriesNameFormat: VM and node alerts
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(prometheus_rule_group_rules{rule_group=~".*;bsod-risk-guest[.]rules"}) or on() (0 * max(prometheus_rule_group_rules)))[1m:1m] @ end())
+                  seriesNameFormat: Guest alerts
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(prometheus_rule_group_rules{rule_group=~".*;bsod-risk[.]recording"}) or on() (0 * max(prometheus_rule_group_rules)))[1m:1m] @ end())
+                  seriesNameFormat: Recording rules
+      p21_1:
+        kind: Panel
+        spec:
+          display:
+            name: 'Running Windows VMs: Running'
+            description: Drivers, pagefile, crash dumps and restarts are only known for VMs with windows_exporter inside Windows. The others can have problems that this page does not show. See windows-exporter/README.md.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#5794f2'
+                steps: []
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) or vector(0))[1m:1m] @ end())
+                  seriesNameFormat: Running
+      p21_2:
+        kind: Panel
+        spec:
+          display:
+            name: 'Running Windows VMs: Monitored from inside'
+            description: Drivers, pagefile, crash dumps and restarts are only known for VMs with windows_exporter inside Windows. The others can have problems that this page does not show. See windows-exporter/README.md.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#5794f2'
+                steps: []
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"})) and on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~"$vm", vm_namespace=~"$namespace"}, "name", "$1", "vm_name", "(.+)"), "namespace", "$1", "vm_namespace", "(.+)"))) or vector(0))[1m:1m] @ end())
+                  seriesNameFormat: Monitored from inside
+      p21_3:
+        kind: Panel
+        spec:
+          display:
+            name: 'Running Windows VMs: Not monitored from inside'
+            description: Drivers, pagefile, crash dumps and restarts are only known for VMs with windows_exporter inside Windows. The others can have problems that this page does not show. See windows-exporter/README.md.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"})) unless on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~"$vm", vm_namespace=~"$namespace"}, "name", "$1", "vm_name", "(.+)"), "namespace", "$1", "vm_namespace", "(.+)"))) or vector(0))[1m:1m] @ end())
+                  seriesNameFormat: Not monitored from inside
+      p1:
+        kind: Panel
+        spec:
+          display:
+            name: Total Firing Alerts
+            description: 'Number of BSODRisk alerts that fire now, for VMs, nodes and the cluster. "None firing" is only shown if the alert rules are installed and Windows VMs are running. "No monitoring data" means that Prometheus does not answer or has just restarted: wait a few minutes.'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#f2495c'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-2'
+                  result:
+                    value: No running Windows VMs
+                    color: '#5794f2'
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: None firing
+                    color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)") or ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node!=""} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node=""}, "node", "$1", "instance", "([^:]+)"), "node", "cluster-wide", "node", "")) or on() (((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1)))[1m:1m] @ end())
+                  seriesNameFormat: Alerts
+      p2:
+        kind: Panel
+        spec:
+          display:
+            name: Firing Alerts by Severity
+            description: 'BSODRisk alerts that fire now, by severity: red = critical, orange = warning, blue = info.'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps: []
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-2'
+                  result:
+                    value: No running Windows VMs
+                    color: '#5794f2'
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: None firing
+                    color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count by (severity) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)") or ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node!=""} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node=""}, "node", "$1", "instance", "([^:]+)"), "node", "cluster-wide", "node", "")) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1), "severity", "Alerts", "", ""))[1m:1m] @ end())
+                  seriesNameFormat: '{{ severity }}'
+      p5:
+        kind: Panel
+        spec:
+          display:
+            name: 'VMs: Running and With Alerts'
+            description: Running VMs of every operating system, and VMs with at least one BSODRisk alert. VMs that still wait for a node do not count as running.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#8a8d90'
+                steps: []
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-2'
+                  result:
+                    value: No running Windows VMs
+                    color: '#5794f2'
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(kubevirt_vmi_info{phase="running", name=~"$vm", namespace=~"$namespace"}) or vector(0))[1m:1m] @ end())
+                  seriesNameFormat: Running VMs
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(count by (name, namespace) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)"))) or on() (((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1)))[1m:1m] @ end())
+                  seriesNameFormat: VMs with alerts
+      p34:
+        kind: Panel
+        spec:
+          display:
+            name: VMs That Cannot Live-Migrate
+            description: 'Running VMs of every operating system that block a node drain or an OpenShift upgrade until someone shuts them down. VMs with evictionStrategy None are not counted here: the gate audit finds them (Gate 6).'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count(kubevirt_vmi_info{evictable="false", phase="running", name=~"$vm", namespace=~"$namespace"}) or on() (0 * max(kubevirt_vmi_info)))[1m:1m] @ end())
+                  seriesNameFormat: VMs
+      p12:
+        kind: Panel
+        spec:
+          display:
+            name: Problems and What to Do
+            description: 'One row per problem, the most serious first. KCS opens the Red Hat article, or the download page for a driver. Node: for a VM, where it runs. The same text appears in Alerting under the name in the Alert column, with more details. An empty table is only good news if "Rules Installed" above is green.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: severity
+                header: Severity
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 1-critical
+                  text: Critical
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 2-warning
+                  text: Warning
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: 3-info
+                  text: Info
+                  backgroundColor: '#5794f2'
+                width: 90
+                sort: asc
+              - name: name
+                header: VM
+                enableSorting: true
+              - name: namespace
+                header: Namespace
+                enableSorting: true
+              - name: problem
+                header: Problem
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCrash
+                  text: Windows crashed (BSOD)
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestUnexpectedRestart
+                  text: Windows restarted unexpectedly
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestDiskLatencyHigh
+                  text: Very slow disk, seen from inside Windows
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyHigh
+                  text: Very slow disk
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyBurst
+                  text: Short, extreme disk delay
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyElevated
+                  text: Slow disk
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyTrending
+                  text: Disk is getting slower
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageFabricStall
+                  text: Storage of a node hangs
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverVersionOutdated
+                  text: Outdated virtio-win driver
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverRestartPending
+                  text: Driver update waits for a restart
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_LegacyDriverCollectorFallback
+                  text: Old monitoring script in Windows
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_EvictionBlocked
+                  text: VM cannot live-migrate
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HeterogeneousCPUMigration
+                  text: VM moved between different CPU types
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_AMDNodeRequiresMicrocodeVerification
+                  text: AMD microcode not confirmed
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_VirtLauncherCPUThrottled
+                  text: VMs on a node reach their CPU limit
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HostCPUContention
+                  text: Node has too little CPU
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCPUSaturation
+                  text: Windows uses all of its CPU
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestMemorySaturation
+                  text: Windows uses nearly all of its memory
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_MemoryPressure
+                  text: VM uses nearly all of its memory
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_PagefilePressure
+                  text: Windows pagefile is nearly full
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_CrashDumpDisabled
+                  text: Crash dumps are turned off
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_QGAServiceDown
+                  text: Guest agent does not run
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_FleetEvidenceIncomplete
+                  text: Many checks have no result
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_ExporterCollectionFailing
+                  text: Gate audit does not run
+                width: 260
+              - name: action
+                header: What to Do
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCrash
+                  text: Collect the crash dump, then open cases with Red Hat and Microsoft.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestUnexpectedRestart
+                  text: Look for a new crash dump in C:\Windows. If there is one, open a support case.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestDiskLatencyHigh
+                  text: Check the storage behind this VM now. Windows can crash if this lasts.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyHigh
+                  text: Check the storage behind this VM now. Windows can crash if this lasts.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyBurst
+                  text: Check the storage for events at that time. Consider a longer disk timeout in Windows.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyElevated
+                  text: Check the storage behind this VM before it gets worse.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageLatencyTrending
+                  text: 'Compare with yesterday: what changed in the storage or its load?'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_StorageFabricStall
+                  text: Check the storage network and paths of this node. Crashes of VMs on it are probably a result.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverVersionOutdated
+                  text: Install virtio-win 1.9.57 or later in Windows, then restart it.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_DriverRestartPending
+                  text: Restart Windows. Until then it runs the old driver.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_LegacyDriverCollectorFallback
+                  text: Update bsod-textfile-collector.ps1 in this VM, so that the driver check fits this OpenShift release.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_EvictionBlocked
+                  text: 'Find the reason under LiveMigratable: oc describe vmi. Until it is fixed, shut the VM down before node maintenance.'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HeterogeneousCPUMigration
+                  text: Check that both nodes have the same CPU features. Run the audit and read Gate 4.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_AMDNodeRequiresMicrocodeVerification
+                  text: Check the microcode version of this node. The alert text contains the command.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_VirtLauncherCPUThrottled
+                  text: Raise or remove the CPU limit of the VMs on this node.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_HostCPUContention
+                  text: Move VMs away from this node, or give them higher CPU requests.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestCPUSaturation
+                  text: Find the busy process in Task Manager. Add vCPUs if the load is normal.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_GuestMemorySaturation
+                  text: Find the process that uses it in Task Manager. Add memory if the load is normal.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_MemoryPressure
+                  text: Add memory to the VM, or reduce the load in Windows.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_PagefilePressure
+                  text: Add memory to the VM, or make the pagefile larger.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_CrashDumpDisabled
+                  text: Set CrashDumpEnabled to 7 (automatic). Without a dump, nobody can find the cause of a crash.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_QGAServiceDown
+                  text: Start the QEMU-GA service in Windows and set it to start automatically.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_FleetEvidenceIncomplete
+                  text: Install the guest agent and windows_exporter in more VMs. This is a gap in monitoring, not a crash risk.
+                - condition:
+                    kind: Value
+                    spec:
+                      value: BSODRisk_ExporterCollectionFailing
+                  text: 'Read the log: oc -n openshift-cnv logs deploy/bsod-fleet-exporter'
+                width: 480
+              - name: kcs
+                header: KCS
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: downloads/content/virtio-win
+                  text: Download
+                - condition:
+                    kind: Regex
+                    spec:
+                      expr: ^solutions/(.*)$
+                  text: Open
+                width: 90
+                dataLink:
+                  title: Open the Red Hat page
+                  openNewTab: true
+                  url: https://access.redhat.com/${__data.fields["kcs"]:raw}
+              - name: node
+                header: Node
+                enableSorting: true
+              - name: alertname
+                header: Alert
+                enableSorting: true
+              defaultColumnHeight: auto
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)") or ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node!=""} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node=""}, "node", "$1", "instance", "([^:]+)"), "node", "cluster-wide", "node", ""), "severity", "1-critical", "severity", "critical"), "severity", "2-warning", "severity", "warning"), "severity", "3-info", "severity", "info"), "action", "$1", "alertname", "(.+)"), "kcs", "", "kcs", "N/A"), "kcs", "solutions/$1", "kcs", "([0-9]+)"), "kcs", "downloads/content/virtio-win", "alertname", "BSODRisk_DriverVersionOutdated"), "problem", "$1", "alertname", "(.+)")
+      p30:
+        kind: Panel
+        spec:
+          display:
+            name: Last Gate Audit
+            description: 'The gates check the settings of each Windows VM: boot disk, CPU, Hyper-V settings, size, drivers and more. bsod-fleet-exporter runs them regularly. Without it, run ./scripts/cnv-win-bsod-audit.sh <namespace> <vm> yourself. Installation: exporter/README.md.'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: seconds
+                decimalPlaces: 0
+              colorMode: value
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 3600
+                  color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((time() - max(bsod_evidence_exporter_last_collection_timestamp_seconds and on() (bsod_evidence_exporter_last_collection_success == 1)))[1m:1m] @ end())
+                  seriesNameFormat: Time since the last audit
+      p31:
+        kind: Panel
+        spec:
+          display:
+            name: Gate Results by VM
+            description: Risk level and number of findings per Windows VM. Empty if bsod-fleet-exporter does not run. To see which gates failed and how to fix them, run ./scripts/cnv-win-bsod-audit.sh <namespace> <vm>. Not Checked is not the same as passed.
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: vm
+                header: VM
+                enableSorting: true
+              - name: exported_namespace
+                header: Namespace
+                enableSorting: true
+              - name: tier
+                header: Risk
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: CRITICAL
+                  text: Critical
+                  backgroundColor: '#c4162a'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: HIGH
+                  text: High
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: MEDIUM
+                  text: Medium
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: LOW
+                  text: Low
+                  backgroundColor: '#fade2a'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: PASS
+                  text: Pass
+                  backgroundColor: '#73bf69'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: UNKNOWN
+                  text: Not known
+                  backgroundColor: '#808080'
+              - name: 'value #1'
+                header: Failed
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 1
+                  textColor: '#f2495c'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                sort: desc
+              - name: 'value #2'
+                header: Warnings
+                enableSorting: true
+                format:
+                  unit: decimal
+              - name: 'value #3'
+                header: Not Checked
+                enableSorting: true
+                format:
+                  unit: decimal
+              transforms:
+              - kind: MergeSeries
+                spec: {}
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (exported_namespace, vm) (bsod_vm_finding_count{severity="fail", vm=~"$vm", exported_namespace=~"$namespace"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~"$vm", exported_namespace=~"$namespace"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (exported_namespace, vm) (bsod_vm_finding_count{severity="warn", vm=~"$vm", exported_namespace=~"$namespace"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~"$vm", exported_namespace=~"$namespace"}))
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (exported_namespace, vm) (bsod_vm_finding_count{severity="unknown", vm=~"$vm", exported_namespace=~"$namespace"}) * on(exported_namespace, vm) group_left(tier) topk by (exported_namespace, vm) (1, max by (exported_namespace, vm, tier) (bsod_vm_risk_tier{vm=~"$vm", exported_namespace=~"$namespace"}))
+      p3:
+        kind: Panel
+        spec:
+          display:
+            name: Per-VM Active BSOD Alerts
+            description: 'Number of active BSOD risk alerts per VM. Each cell shows one VM with at least one firing alert. Color intensity: yellow=1, orange=2, red=3+. Only VM-scoped alerts appear here; node-level alerts are shown separately below. Shows the 50 highest at each moment; choose a VM above to see it.'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#fade2a'
+                - value: 2
+                  color: '#ff9830'
+                - value: 3
+                  color: '#f2495c'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-2'
+                  result:
+                    value: No running Windows VMs
+                    color: '#5794f2'
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: None firing
+                    color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((topk(50, label_join(count by (name, namespace) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)")), "vm", "/", "namespace", "name")) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1), "vm", "VMs", "", ""))[1m:1m] @ end())
+                  seriesNameFormat: '{{ vm }}'
+      p4:
+        kind: Panel
+        spec:
+          display:
+            name: VMs with Active Alerts by Namespace
+            description: Count of VMs with at least one active BSODRisk alert, grouped by namespace. Only VM-scoped alerts are counted (node and cluster alerts excluded).
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#fade2a'
+                - value: 3
+                  color: '#f2495c'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-2'
+                  result:
+                    value: No running Windows VMs
+                    color: '#5794f2'
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: None firing
+                    color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count by (namespace) (count by (name, namespace) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name!="", name=~"$vm", namespace=~"$namespace"} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name!="", vm_name=~"$vm", vm_namespace=~"$namespace"}, "namespace", "$1", "vm_namespace", "(.+)"), "name", "$1", "vm_name", "(.+)"))) or on() label_replace(((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"}) - 2) unless on() (count((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"}))) > 0)) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1), "namespace", "Namespaces", "", ""))[1m:1m] @ end())
+                  seriesNameFormat: '{{ namespace }}'
+      p11:
+        kind: Panel
+        spec:
+          display:
+            name: Node and Cluster Alerts
+            description: Alerts about a node or the whole cluster, for example storage stalls, CPU contention or AMD microcode. They can affect every VM on that node. Alerts about a single VM are not counted here.
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#73bf69'
+                steps:
+                - value: 1
+                  color: '#fade2a'
+                - value: 2
+                  color: '#ff9830'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Alert rules not installed
+                    color: '#ff9830'
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: None firing
+                    color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count by (node) (ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node!=""} or label_replace(label_replace(ALERTS{alertname=~"BSODRisk_.*", alertstate="firing", name="", vm_name="", node=""}, "node", "$1", "instance", "([^:]+)"), "node", "cluster-wide", "node", "")) or on() label_replace((0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk.*[.]rules"})) or on() (0 * max(prometheus_rule_group_rules) - 1), "node", "Nodes", "", ""))[1m:1m] @ end())
+                  seriesNameFormat: '{{ node }}'
+      p8:
+        kind: Panel
+        spec:
+          display:
+            name: VirtIO Driver Versions by VM (windows_exporter)
+            description: 'The virtio-win package version is the one that Red Hat publishes. The driver build is the number in Device Manager and does not match a download. Status: Outdated = too old for this OpenShift release. Restart Windows = a driver update waits for a restart, and the old driver still runs. Not known = no usable package version, for example when MTV installed the drivers. Needs windows_exporter with bsod-textfile-collector.ps1 in the guests, see windows-exporter/README.md.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: vm_name
+                header: VM
+                enableSorting: true
+              - name: vm_namespace
+                header: Namespace
+                enableSorting: true
+              - name: version
+                header: virtio-win Package
+                enableSorting: true
+              - name: status
+                header: Status
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: OK
+                  text: OK
+                  backgroundColor: '#73bf69'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: Outdated
+                  text: Outdated
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: Restart Windows
+                  text: Restart Windows
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: Not known
+                  text: Not known
+                  backgroundColor: '#808080'
+                sort: desc
+              - name: build
+                header: Driver Build
+                enableSorting: true
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: "label_replace(max by (vm_namespace, vm_name, version, status, build) ((\n  label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) (bsod_virtio_driver_outdated{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} == 1), \"status\", \"Outdated\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) (bsod_virtio_restart_pending{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} == 1), \"status\", \"Restart Windows\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace((max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}) == 1) and on(vm_namespace, vm_name) bsod_virtio_driver_outdated{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}, \"status\", \"OK\", \"vm_name\", \".*\")\n  or on(vm_namespace, vm_name) label_replace(max by (vm_namespace, vm_name, version) (bsod_virtio_package_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"}), \"status\", \"Not known\", \"vm_name\", \".*\")\n) * on(vm_namespace, vm_name) group_left(build) max by (vm_namespace, vm_name, build) (label_replace(bsod_virtio_driver_version{vm_name=~\"$vm\", vm_namespace=~\"$namespace\"} >= bool 0, \"build\", \"$1\", \"version\", \"(.+)\"))), \"version\", \"Not known\", \"version\", \"unknown\")"
+      p32:
+        kind: Panel
+        spec:
+          display:
+            name: Windows Settings by VM
+            description: 'Settings that decide whether a crash can be avoided or explained. Crash Dump: Automatic, Kernel or Complete is good. Disk Timeout: 60 seconds is the Windows default, 180 or more is recommended (KCS-7132512). Last Restart: compare it with your maintenance times. Only VMs with windows_exporter are listed.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: vm_name
+                header: VM
+                enableSorting: true
+              - name: vm_namespace
+                header: Namespace
+                enableSorting: true
+              - name: 'value #1'
+                header: Crash Dump
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '0'
+                  text: 'Off'
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '1'
+                  text: Complete
+                  backgroundColor: '#73bf69'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '2'
+                  text: Kernel
+                  backgroundColor: '#73bf69'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '3'
+                  text: Small only
+                  backgroundColor: '#ff9830'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '7'
+                  text: Automatic
+                  backgroundColor: '#73bf69'
+              - name: 'value #2'
+                header: Disk Timeout
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Range
+                    spec:
+                      min: 180
+                  suffix: ' s'
+                  backgroundColor: '#73bf69'
+                - condition:
+                    kind: Range
+                    spec:
+                      min: -1000000000.0
+                  suffix: ' s'
+                  backgroundColor: '#ff9830'
+              - name: 'value #3'
+                header: Guest Agent
+                enableSorting: true
+                cellSettings:
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '0'
+                  text: Not running
+                  backgroundColor: '#f2495c'
+                - condition:
+                    kind: Value
+                    spec:
+                      value: '1'
+                  text: Running
+                  backgroundColor: '#73bf69'
+              - name: 'value #4'
+                header: Last Restart
+                enableSorting: true
+                format:
+                  unit: seconds
+                  decimalPlaces: 0
+                sort: desc
+              transforms:
+              - kind: MergeSeries
+                spec: {}
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (vm_namespace, vm_name) (bsod_crashdump_enabled{vm_name=~"$vm", vm_namespace=~"$namespace"})
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: round((min by (vm_namespace, vm_name) (bsod_io_timeout_value{vm_name=~"$vm", vm_namespace=~"$namespace"})), 1)
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: min by (vm_namespace, vm_name) (bsod_qga_service_running{vm_name=~"$vm", vm_namespace=~"$namespace"})
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: time() - (max by (vm_namespace, vm_name) (windows_system_boot_time_timestamp_seconds{vm_name=~"$vm", vm_namespace=~"$namespace"}) * 1000) / 1000
+      p33:
+        kind: Panel
+        spec:
+          display:
+            name: Windows VMs Not Monitored From Inside
+            description: 'These VMs have no windows_exporter, or it does not report. Their drivers, crash dump settings and restarts are not known. To install it: scripts/cnv-windows-exporter-fleet-install.sh. To check them once without installing it: scripts/cnv-qga-fleet-collect.sh.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: vm_name
+                header: VM
+                enableSorting: true
+                sort: asc
+              - name: vm_namespace
+                header: Namespace
+                enableSorting: true
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (vm_name, vm_namespace) (label_replace(label_replace((count by (name, namespace) (kubevirt_vmi_info{phase="running", os=~"windows|win.*", name=~"$vm", namespace=~"$namespace"} or kubevirt_vmi_info{phase="running", guest_os_name="Microsoft Windows", name=~"$vm", namespace=~"$namespace"})) unless on(name, namespace) count by (name, namespace) (label_replace(label_replace(bsod_virtio_package_version{vm_name=~"$vm", vm_namespace=~"$namespace"}, "name", "$1", "vm_name", "(.+)"), "namespace", "$1", "vm_namespace", "(.+)")), "vm_name", "$1", "name", "(.+)"), "vm_namespace", "$1", "namespace", "(.+)"))
+      p35:
+        kind: Panel
+        spec:
+          display:
+            name: VMs That Block Node Maintenance
+            description: 'To see the reason, run: oc describe vmi <vm> -n <namespace>, and read the condition LiveMigratable.'
+          plugin:
+            kind: Table
+            spec:
+              density: compact
+              pagination: true
+              defaultColumnHidden: true
+              columnSettings:
+              - name: name
+                header: VM
+                enableSorting: true
+              - name: namespace
+                header: Namespace
+                enableSorting: true
+              - name: node
+                header: Node
+                enableSorting: true
+                sort: asc
+              - name: guest_os_name
+                header: Operating System
+                enableSorting: true
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: max by (name, namespace, node, guest_os_name) (kubevirt_vmi_info{evictable="false", phase="running", name=~"$vm", namespace=~"$namespace"})
+      p13:
+        kind: Panel
+        spec:
+          display:
+            name: Node CPU Vendor Distribution
+            description: Number of worker nodes per CPU vendor. Only vendors that the cluster has are shown. This panel only informs. A cluster with AMD and Intel nodes has a higher BSOD risk during live migration (CLOCK_WATCHDOG_TIMEOUT, MACHINE_CHECK_EXCEPTION). Needs the KubeVirt cpu-vendor node labels in kube-state-metrics (default on OCP 4.14+).
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'on'
+              thresholds:
+                defaultColor: '#5794f2'
+                steps: []
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((count by (vendor) ((label_replace(kube_node_labels{label_cpu_vendor_node_kubevirt_io_intel="true"}, "vendor", "Intel", "", "") or label_replace(kube_node_labels{label_cpu_vendor_node_kubevirt_io_amd="true"}, "vendor", "AMD", "", "")) and on(node) kube_node_role{role="worker"}))[1m:1m] @ end())
+                  seriesNameFormat: '{{ vendor }} nodes'
+      p14:
+        kind: Panel
+        spec:
+          display:
+            name: Different CPU Types in the Cluster
+            description: 'Number of groups of nodes with different CPU features. It also finds different generations of one vendor, not only AMD next to Intel. It compares five features, so similar generations can look alike. With 2 or more, live migration carries a higher BSOD risk. Not known: the CPU labels of the nodes are not available in Prometheus.'
+          plugin:
+            kind: StatChart
+            spec:
+              calculation: last-number
+              format:
+                unit: decimal
+              colorMode: background_solid
+              legendMode: 'off'
+              thresholds:
+                defaultColor: '#8a8d90'
+                steps:
+                - value: 1
+                  color: '#73bf69'
+                - value: 2
+                  color: '#ff9830'
+              mappings:
+              - kind: Value
+                spec:
+                  value: '0'
+                  result:
+                    value: Not known
+              - kind: Value
+                spec:
+                  value: '1'
+                  result:
+                    value: All nodes alike
+              - kind: Value
+                spec:
+                  value: '-1'
+                  result:
+                    value: Recording rules not installed
+                    color: '#ff9830'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: last_over_time((max(bsod:cluster_cpu_model_count:gauge) or on() (0 * max(prometheus_rule_group_rules{rule_group=~".*;bsod-risk[.]recording"})) or on() (0 * max(prometheus_rule_group_rules) - 1))[1m:1m] @ end())
+                  seriesNameFormat: CPU types
+      p6:
+        kind: Panel
+        spec:
+          display:
+            name: VM Disk Latency (avg per I/O, slower of read and write)
+            description: 'Average time per disk operation of each VM disk, for reads or writes, whichever is slower. The alerts use the same comparison. Amber marks the 0.5s sustained WARN threshold and red the 1.0s CRITICAL threshold used by BSODRisk_StorageLatencyElevated / BSODRisk_StorageLatencyHigh. These are deliberately far below the 60s VirtIO IoTimeoutValue: what causes MEMORY_MANAGEMENT (0x1A) is a TAIL spike during a storage brownout, so an hourly mean anywhere near 60s means the guest has already bugchecked. Sourced from shared/storage-latency-thresholds.json (KCS-7132512). Shows the 20 highest at each moment; choose a VM above to see it.'
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: seconds
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 0.5
+                  color: '#ff9830'
+                - value: 1.0
+                  color: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, max by (name, namespace, drive) (label_replace(sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_read_times_seconds_total{name=~"$vm", namespace=~"$namespace"}[5m])) / sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_iops_read_total{name=~"$vm", namespace=~"$namespace"}[5m])) > 0, "direction", "read", "", "") or label_replace(sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_write_times_seconds_total{name=~"$vm", namespace=~"$namespace"}[5m])) / sum by (name, namespace, drive) (rate(kubevirt_vmi_storage_iops_write_total{name=~"$vm", namespace=~"$namespace"}[5m])) > 0, "direction", "write", "", "")))
+                  seriesNameFormat: '{{ namespace }}/{{ name }}/{{ drive }}'
+      p9:
+        kind: Panel
+        spec:
+          display:
+            name: Storage Latency Trend (1h / 24h ratio, worst direction)
+            description: Mirrors BSODRisk_StorageLatencyTrending. Worst-direction series (max of read and write) so the panel matches the alert exactly. Shows the 20 highest at each moment; choose a VM above to see it.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: decimal
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 1.5
+                  color: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, bsod:vmi_disk_latency:worst_1h{name=~"$vm", namespace=~"$namespace"} / bsod:vmi_disk_latency:worst_24h{name=~"$vm", namespace=~"$namespace"} > 0)
+                  seriesNameFormat: '{{ namespace }}/{{ name }}'
+      p7:
+        kind: Panel
+        spec:
+          display:
+            name: VM Memory Utilization (Guest / Domain)
+            description: Memory in use inside the guest, as a share of the memory of the VM. The memory alert starts at 85%, for Windows VMs. A VM that does not report its memory use is missing here. Shows the 20 highest at each moment; choose a VM above to see it.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: percent-decimal
+                min: 0
+                max: 1
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 0.85
+                  color: '#fade2a'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, kubevirt_vmi_memory_used_bytes{name=~"$vm", namespace=~"$namespace"} / on(name, namespace) kubevirt_vmi_memory_domain_bytes{name=~"$vm", namespace=~"$namespace"})
+                  seriesNameFormat: '{{namespace}}/{{name}}'
+      p10:
+        kind: Panel
+        spec:
+          display:
+            name: Pagefile Pressure (windows_exporter)
+            description: Windows pagefile utilization per VM (requires windows_exporter with pagefile collector). Values above 90% (yellow threshold) amplify BSOD risk when combined with slow storage. Shows the 20 highest at each moment; choose a VM above to see it.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: percent-decimal
+                min: 0
+                max: 1
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 0.9
+                  color: '#fade2a'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, (windows_pagefile_limit_bytes{vm_name=~"$vm", vm_namespace=~"$namespace"} - windows_pagefile_free_bytes{vm_name=~"$vm", vm_namespace=~"$namespace"}) / windows_pagefile_limit_bytes{vm_name=~"$vm", vm_namespace=~"$namespace"})
+                  seriesNameFormat: '{{vm_name}} ({{file}})'
+      p17:
+        kind: Panel
+        spec:
+          display:
+            name: Guest CPU Utilization (windows_exporter)
+            description: Guest-observed CPU utilization (100% minus the idle-mode share of windows_cpu_time_total). Requires windows_exporter with the cpu collector (enabled by default and by install-windows-exporter.ps1). Shows the 20 highest at each moment; choose a VM above to see it.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: percent
+                min: 0
+                max: 100
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 90
+                  color: '#fade2a'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, 100 - (100 * avg by (vm_name, vm_namespace) (rate(windows_cpu_time_total{mode="idle", vm_name=~"$vm", vm_namespace=~"$namespace"}[5m]))))
+                  seriesNameFormat: '{{vm_namespace}}/{{vm_name}}'
+      p18:
+        kind: Panel
+        spec:
+          display:
+            name: Guest Physical Memory Utilization (windows_exporter)
+            description: Guest-observed physical memory utilization (100% minus free/total, from windows_exporter's memory collector). Distinct from the 'Windows VM Memory Utilization (Guest / Domain)' panel above, which is the hypervisor's ballooned-domain view. Requires windows_exporter with the memory collector (enabled by default and by install-windows-exporter.ps1). Shows the 20 highest at each moment; choose a VM above to see it.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: percent
+                min: 0
+                max: 100
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 90
+                  color: '#fade2a'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, 100 - (100 * windows_memory_physical_free_bytes{vm_name=~"$vm", vm_namespace=~"$namespace"} / windows_memory_physical_total_bytes{vm_name=~"$vm", vm_namespace=~"$namespace"}))
+                  seriesNameFormat: '{{vm_namespace}}/{{vm_name}}'
+      p16:
+        kind: Panel
+        spec:
+          display:
+            name: Guest Monitoring Reachable (1 = yes, 0 = no)
+            description: Whether windows_exporter in the guest answers. A drop to 0 can mean a crash, but also a restart, a stopped service or a network problem. BSODRisk_GuestUnexpectedRestart fires if the VM also started again within 10 minutes. Shows up to 20 VMs, unreachable ones first.
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: decimal
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 1
+                  color: '#73bf69'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: bottomk(20, up{job=~"bsod-windows-exporter.*", vm_name=~"$vm", vm_namespace=~"$namespace"})
+                  seriesNameFormat: '{{vm_namespace}}/{{vm_name}}'
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: ALERTS{alertname="BSODRisk_GuestUnexpectedRestart", alertstate="firing", vm_name=~"$vm", vm_namespace=~"$namespace"}
+                  seriesNameFormat: '{{vm_name}}: unexpected restart alert'
+      p15:
+        kind: Panel
+        spec:
+          display:
+            name: Per-VM Risk Factor Count
+            description: '0 to 3, one point each for: outdated virtio-win driver, disk timeout (IoTimeoutValue) of 60 seconds or less, and crash dumps turned off. A high number is not a crash prediction. Needs windows_exporter in the guest. Shows the 20 highest at each moment; choose a VM above to see it.'
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                mode: table
+                position: bottom
+                values:
+                - last-number
+                - max
+              yAxis:
+                format:
+                  unit: decimal
+              visual:
+                lineWidth: 2
+                areaOpacity: 0.1
+                connectNulls: false
+              thresholds:
+                steps:
+                - value: 1
+                  color: '#fade2a'
+                - value: 2
+                  color: '#ff9830'
+                - value: 3
+                  color: '#f2495c'
+          queries:
+          - kind: TimeSeriesQuery
+            spec:
+              plugin:
+                kind: PrometheusTimeSeriesQuery
+                spec:
+                  datasource:
+                    kind: PrometheusDatasource
+                    name: bsod-thanos-querier-datasource
+                  query: topk(20, bsod:vm_risk_factor_count:gauge{vm_name=~"$vm", vm_namespace=~"$namespace"})
+                  seriesNameFormat: '{{vm_namespace}}/{{vm_name}}'
