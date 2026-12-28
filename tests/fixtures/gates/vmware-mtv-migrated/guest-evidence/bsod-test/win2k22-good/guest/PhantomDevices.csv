@@ -1,0 +1,7 @@
+"FriendlyName","Class","Status","InstanceId"
+"NECVMWar VMware SATA CD00","CDROM","Unknown","SCSI\CDROM&VEN_NECVMWAR&PROD_VMWARE_SATA_CD00\5&11BD2DB8&0&000000"
+"VMware Virtual disk SCSI Disk Device","DiskDrive","Unknown","SCSI\DISK&VEN_VMWARE&PROD_VIRTUAL_DISK\5&1EC51BF7&0&000000"
+"VMware VMCI Bus Device","System","Unknown","PCI\VEN_15AD&DEV_0740&SUBSYS_074015AD&REV_10\3&61AAA01&0&3F"
+"VMware USB Pointing Device","Mouse","Unknown","HID\VID_0E0F&PID_0003&MI_00\8&1230C469&0&0000"
+"VMware SVGA 3D","Display","Unknown","PCI\VEN_15AD&DEV_0405&SUBSYS_040515AD&REV_00\3&61AAA01&0&78"
+"VMware Pointing Device","Mouse","Unknown","ACPI\VMW0003\4&1BD7F811&0"
