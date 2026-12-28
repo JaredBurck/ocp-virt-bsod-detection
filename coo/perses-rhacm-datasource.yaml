@@ -1,0 +1,29 @@
+# Data source for the fleet dashboard in Perses: the metrics of all clusters that RHACM manages.
+# Only for the RHACM hub, with MultiClusterObservability installed. See coo/README.md, step 3.
+#
+# COO creates the secret below and names it <data source>-secret. Perses passes on the
+# login of the person who views the dashboard, and RHACM decides which clusters they see.
+apiVersion: perses.dev/v1alpha2
+kind: PersesDatasource
+metadata:
+  name: bsod-rhacm-datasource
+  namespace: openshift-cluster-observability-operator
+spec:
+  config:
+    display:
+      name: "BSOD Detection -- RHACM (all clusters)"
+    default: false
+    plugin:
+      kind: "PrometheusDatasource"
+      spec:
+        proxy:
+          kind: HTTPProxy
+          spec:
+            url: https://rbac-query-proxy.open-cluster-management-observability.svc:8443
+            secret: bsod-rhacm-datasource-secret
+  client:
+    tls:
+      enable: true
+      caCert:
+        type: file
+        certPath: /ca/service-ca.crt

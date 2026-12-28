@@ -1,0 +1,18 @@
+{
+  "_description": "Known-bad virtio-win containerDisk image DIGESTS -- a different axis from both shared/virtio-win-thresholds.json (host-stream driver-version floors) and shared/virtio-win-guest-os-support.json (guest-OS certification tiers). This file answers a third, narrower question those two cannot: 'is the virtio-win image ITSELF a known-broken build, independent of what version number it reports or what guest OS it targets'. wave-d-known-bad (Gate 21 extension).",
+  "_kcs_7118237": "KCS-7118237 ('Windows 2025 VMs fail to install virtio-win drivers', SOLUTION VERIFIED, environment: OpenShift Virtualization 4.18, tracked upstream as CNV-60925). The article's own Diagnostic Steps identify the broken image by its exact digest on the windows-driver-disk containerDisk volume; its Workaround section provides a replacement digest from the SAME image repository (registry.redhat.io/container-native-virtualization/virtio-winrhel9 -- note NO hyphen between 'win' and 'rhel9', unlike this repo's own virtio-win-rhel9 naming convention used elsewhere, e.g. vm_spec.py's _VIRTIO_WIN_SOURCE_RE comment). The digest match itself is [KCS-VALIDATED] -- directly confirmed by the article. Firing this check's WARN on a guest whose OS cannot be positively identified (os_hint 'unknown') is this framework's OWN conservative extension beyond what the article confirms (the article's own Issue section scopes the symptom to Windows 2025 specifically) -- included because an unidentified guest cannot be ruled out as the affected OS either, and the underlying fact (this digest is objectively a broken image) does not depend on guest OS to be true. A POSITIVELY identified guest on some OTHER Windows version does not exhibit the article's own reported symptom and is not warned.",
+  "_no_expiry_marker": "KCS-7118237 does not document an end-of-life or 'image later fixed' date for the bad digest, unlike some other known-bad-artifact advisories that get superseded -- so this file carries no expiry/prunable field. Remove an entry here only if Red Hat's own article is updated to retract or supersede it.",
+  "_digest_vs_tag_note": "Matching is digest-substring only (image strings end in '@sha256:<64 hex chars>'). A containerDisk pinned by TAG instead of digest (e.g. '...virtio-winrhel9:latest') can never match any entry here -- this file cannot assert anything about a floating tag's current content, only about a specific immutable digest Red Hat has confirmed broken. A customer using ':latest' needs Gate 15/driver-version evidence instead, not this check.",
+  "known_bad_images": [
+    {
+      "digest": "sha256:ef17a2baae5e8073a0afebecef70b17eaa40d10f2d5eaaf821518df5d4548e06",
+      "image_repo": "virtio-winrhel9",
+      "good_replacement_digest": "sha256:2e50092a246c4e39d449201ff12a8fd9c3cbeebcf100a653990f0dce6972846d",
+      "good_replacement_image": "registry.redhat.io/container-native-virtualization/virtio-winrhel9@sha256:2e50092a246c4e39d449201ff12a8fd9c3cbeebcf100a653990f0dce6972846d",
+      "kcs": "7118237",
+      "ocp_version_hint": "4.18",
+      "affected_os_scope": ["win2025"],
+      "description": "Windows Server 2025 VMs fail to install virtio-win drivers from this digest (CNV-60925)."
+    }
+  ]
+}

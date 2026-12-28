@@ -1,0 +1,5 @@
+# coo — conventions
+
+- **Part A ran on live clusters (COO 1.5.4 to 1.5.8); Part B is [UNVALIDATED]** — the Perses data sources and dashboards and the troubleshooting panel were tested, the RHACM alert view and incident detection were not
+- **COO's RHACM `UIPlugin` reads from MCO, it does not replace it** — `coo/uiplugin-monitoring.yaml`'s `acm.alertmanager`/`acm.thanosQuerier` URLs target the same `open-cluster-management-observability` Services that `acm/observability-deploy-guide.md` already stands up. Deploy it on the hub, after MCO, not instead of it
+- **`MonitoringStack` (GA since COO 1.5.0) is deliberately not used for BSOD alerts** — the `alerts/` `PrometheusRule` CRs are designed against the platform Prometheus (CMO-managed, `openshift-monitoring`/`openshift-cnv`); moving them to a standalone `MonitoringStack` would require re-declaring `ServiceMonitor`/`PodMonitor` discovery for `virt-launcher`/`windows_exporter` and re-pointing every verification command across `alerts/README.md`, `windows-exporter/README.md`, and `docs/admin-runbook.md` — not attempted here

@@ -1,0 +1,638 @@
+{
+ "_comment": "Read by insights-rules/tests/test_size_limits.py and tests/test_bash_gates.sh, so that both layers calculate the same limits.",
+ "vectors": [
+  {
+   "name": "KCS-7150614: 128 vCPUs become 512",
+   "domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 512,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "63 vCPUs stay below the limit",
+   "domain": {
+    "cpu": {
+     "cores": 63,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 63,
+    "max_vcpus": 252,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "64 vCPUs go over it",
+   "domain": {
+    "cpu": {
+     "cores": 64,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 256,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "hotplug stops at 512 vCPUs",
+   "domain": {
+    "cpu": {
+     "cores": 100,
+     "sockets": 2,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 200,
+    "max_vcpus": 500,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "a VM with more than 512 vCPUs keeps them",
+   "domain": {
+    "cpu": {
+     "cores": 300,
+     "sockets": 2,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 600,
+    "max_vcpus": 600,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "KCS-7150614 workaround: hotplug off",
+   "domain": {
+    "cpu": {
+     "cores": 224,
+     "maxSockets": 1,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 224,
+    "max_vcpus": 224,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "KCS-7150614 workaround: 2 sockets",
+   "domain": {
+    "cpu": {
+     "cores": 96,
+     "maxSockets": 2,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 96,
+    "max_vcpus": 192,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "KCS-7150086: 384 GiB becomes 1.5 TiB",
+   "domain": {
+    "cpu": {
+     "cores": 16,
+     "sockets": 2,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 32,
+    "max_vcpus": 128,
+    "memory_gib": 384,
+    "max_memory_gib": 1536,
+    "projected": true
+   }
+  },
+  {
+   "name": "KCS-7150086 fix",
+   "domain": {
+    "cpu": {
+     "cores": 16,
+     "sockets": 2,
+     "maxSockets": 2,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi",
+     "maxGuest": "384Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 32,
+    "max_vcpus": 32,
+    "memory_gib": 384,
+    "max_memory_gib": 384,
+    "projected": true
+   }
+  },
+  {
+   "name": "memory from resources",
+   "domain": {
+    "cpu": {
+     "cores": 2,
+     "sockets": 1,
+     "threads": 1
+    },
+    "resources": {
+     "requests": {
+      "memory": "262144Mi"
+     }
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 2,
+    "max_vcpus": 8,
+    "memory_gib": 256,
+    "max_memory_gib": 1024,
+    "projected": true
+   }
+  },
+  {
+   "name": "the cluster turns live update off",
+   "domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "Stage"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 128,
+    "memory_gib": 384,
+    "max_memory_gib": 384,
+    "projected": true
+   }
+  },
+  {
+   "name": "no setting on 4.19: off",
+   "domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {},
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 128,
+    "memory_gib": 384,
+    "max_memory_gib": 384,
+    "projected": true
+   }
+  },
+  {
+   "name": "no setting on 4.20: on",
+   "domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {},
+   "ocp_version": "4.20.0",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 512,
+    "memory_gib": 384,
+    "max_memory_gib": 1536,
+    "projected": true
+   }
+  },
+  {
+   "name": "no setting on 5.0: on",
+   "domain": {
+    "cpu": {
+     "cores": 64,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {},
+   "ocp_version": "5.0.1",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 256,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "the cluster uses another ratio",
+   "domain": {
+    "cpu": {
+     "cores": 64,
+     "sockets": 1,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate",
+    "liveUpdateConfiguration": {
+     "maxHotplugRatio": 2
+    }
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 128,
+    "memory_gib": 384,
+    "max_memory_gib": 768,
+    "projected": true
+   }
+  },
+  {
+   "name": "the cluster sets fixed limits",
+   "domain": {
+    "cpu": {
+     "cores": 2,
+     "sockets": 4,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "8Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate",
+    "liveUpdateConfiguration": {
+     "maxCpuSockets": 8,
+     "maxGuest": "64Gi"
+    }
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 8,
+    "max_vcpus": 16,
+    "memory_gib": 8,
+    "max_memory_gib": 64,
+    "projected": true
+   }
+  },
+  {
+   "name": "a VM above the fixed limits",
+   "domain": {
+    "cpu": {
+     "cores": 2,
+     "sockets": 16,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "128Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate",
+    "liveUpdateConfiguration": {
+     "maxCpuSockets": 8,
+     "maxGuest": "64Gi"
+    }
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 32,
+    "max_vcpus": 32,
+    "memory_gib": 128,
+    "max_memory_gib": 128,
+    "projected": true
+   }
+  },
+  {
+   "name": "no memory hotplug with NUMA passthrough",
+   "domain": {
+    "cpu": {
+     "cores": 2,
+     "numa": {
+      "guestMappingPassthrough": {}
+     },
+     "sockets": 1,
+     "threads": 1
+    },
+    "memory": {
+     "guest": "384Gi"
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 2,
+    "max_vcpus": 8,
+    "memory_gib": 384,
+    "max_memory_gib": 384,
+    "projected": true
+   }
+  },
+  {
+   "name": "a running VM: the VMI has the real limits",
+   "domain": {
+    "cpu": {
+     "cores": 128
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 128,
+    "memory_gib": 384,
+    "max_memory_gib": 384,
+    "projected": false
+   },
+   "vmi_domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "maxSockets": 1
+    },
+    "memory": {
+     "guest": "384Gi",
+     "maxGuest": "384Gi"
+    }
+   }
+  },
+  {
+   "name": "a running VM without hotplug",
+   "domain": {
+    "cpu": {
+     "cores": 128
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 128,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": false
+   },
+   "vmi_domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1
+    }
+   }
+  },
+  {
+   "name": "a changed VM that waits for its restart",
+   "domain": {
+    "cpu": {
+     "cores": 128,
+     "sockets": 1,
+     "threads": 1
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.20.1",
+   "expect": {
+    "vcpus": 128,
+    "max_vcpus": 512,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   },
+   "vmi_domain": {
+    "cpu": {
+     "cores": 2,
+     "sockets": 1,
+     "maxSockets": 4
+    }
+   },
+   "restart_required": true
+  },
+  {
+   "name": "without sockets KubeVirt adds no CPU hotplug",
+   "domain": {
+    "cpu": {
+     "cores": 64
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 64,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "without threads the limit of 512 does not apply",
+   "domain": {
+    "cpu": {
+     "cores": 100,
+     "sockets": 2
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 200,
+    "max_vcpus": 800,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "MTV sets sockets and cores, but not threads",
+   "domain": {
+    "cpu": {
+     "cores": 32,
+     "sockets": 2
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 256,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "only sockets",
+   "domain": {
+    "cpu": {
+     "sockets": 64
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 256,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "the CPU request becomes the socket count",
+   "domain": {
+    "cpu": {},
+    "resources": {
+     "requests": {
+      "cpu": "63500m"
+     }
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 64,
+    "max_vcpus": 256,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  },
+  {
+   "name": "the CPU limit wins over the request",
+   "domain": {
+    "cpu": {
+     "model": "host-model"
+    },
+    "resources": {
+     "requests": {
+      "cpu": "64"
+     },
+     "limits": {
+      "cpu": "200"
+     }
+    }
+   },
+   "config": {
+    "vmRolloutStrategy": "LiveUpdate"
+   },
+   "ocp_version": "4.19.60",
+   "expect": {
+    "vcpus": 200,
+    "max_vcpus": 512,
+    "memory_gib": 0,
+    "max_memory_gib": 0,
+    "projected": true
+   }
+  }
+ ]
+}
