@@ -1,0 +1,16 @@
+{
+  "_comment": "The oldest Windows builds that do not fail to boot with nested virtualization on Sapphire Rapids nodes (KCS-7129650), as build number and update revision (UBR). Read by Gate 7 (scripts/lib/gates/gate-07.sh) and check_sapphire_rapids_nested_virt.",
+  "_source": "The article names KB5049983 for Windows Server 2022 (20348.3091), and for all versions the updates released after January 2025. So the other limits are the updates of February 11, 2025, from https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information, /release-information and /windows-server-release-info. Hotpatches have lower revisions and do not count.",
+  "_rule": "A build that is newer than all of these came out later and has the fix. Any other build that is not listed counts as not fixed.",
+  "fixed_builds": {
+    "14393": 7785,
+    "17763": 6893,
+    "19044": 5487,
+    "19045": 5487,
+    "20348": 3091,
+    "22621": 4890,
+    "22631": 4890,
+    "25398": 1425,
+    "26100": 3194
+  }
+}

@@ -1,0 +1,5 @@
+# Used by deploy/. Only the permissions: the pipelines and MTV hooks need your own settings, see README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rbac.yaml

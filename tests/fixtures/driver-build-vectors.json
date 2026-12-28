@@ -1,0 +1,18 @@
+{
+  "_description": "Driver list of a guest -> the virtio-win package that its storage drivers are as new as. Used by Bash and Python (package_from_builds) and PowerShell (Get-PackageFromDriverBuild).",
+  "vectors": [
+    {"name": "drivers that MTV 2.10 installed (Server 2022)", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.103.104.29700"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "100.102.104.29500"}, {"DeviceName": "Red Hat VirtIO Ethernet Adapter", "DriverVersion": "100.102.104.29400"}], "package": "1.9.57"},
+    {"name": "a VM with package 1.9.62", "drivers": [{"DeviceName": "VirtIO Balloon Driver", "DriverVersion": "100.102.104.29400"}, {"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.104.104.30300"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "100.102.104.29500"}], "package": "1.9.62"},
+    {"name": "a VM with package 1.9.40", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.94.104.24700"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "100.94.104.24700"}], "package": "1.9.40"},
+    {"name": "the older of the two drivers decides", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.104.104.30300"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "100.100.104.26600"}], "package": "1.9.46"},
+    {"name": "the same driver twice: the older one decides", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.104.104.30300"}, {"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.100.104.26600"}], "package": "1.9.46"},
+    {"name": "only virtio-scsi", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "100.102.104.29500"}], "package": "1.9.62"},
+    {"name": "a build between two packages counts as the older one", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.102.104.29400"}], "package": "1.9.50"},
+    {"name": "a build that is newer than the list", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.110.104.31000"}], "package": "1.9.62"},
+    {"name": "older than the list", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.85.104.20700"}], "package": ""},
+    {"name": "Server 2012 R2 always gets the same old drivers", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "62.92.104.22900"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": "62.91.104.22500"}], "package": ""},
+    {"name": "one of the drivers is not readable", "drivers": [{"DeviceName": "Red Hat VirtIO SCSI controller", "DriverVersion": "100.103.104.29700"}, {"DeviceName": "Red Hat VirtIO SCSI pass-through controller", "DriverVersion": ""}], "package": ""},
+    {"name": "no storage driver, so nothing shows how old it is", "drivers": [{"DeviceName": "Red Hat VirtIO Ethernet Adapter", "DriverVersion": "100.103.104.30200"}], "package": ""},
+    {"name": "no drivers", "drivers": [], "package": ""}
+  ]
+}

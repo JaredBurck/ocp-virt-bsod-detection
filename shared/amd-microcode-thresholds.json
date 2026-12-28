@@ -1,0 +1,5 @@
+{
+  "_description": "The oldest AMD microcode that fixes the PFN_LIST_CORRUPT (0x4E) crash of KCS-7132511. Only CPUs of family 1Ah (EPYC 9005) are affected. Read by Gate 8 in scripts/cnv-win-bsod-audit.sh and by insights-rules/plugins/bsod_cpu_checks.py. Alert texts and docs repeat the number; scripts/ci/validate-shared-thresholds.py finds each copy and fails if one differs.",
+  "_kcs": "7132511",
+  "fixed_version": "0xb002151"
+}

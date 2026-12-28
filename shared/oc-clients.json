@@ -1,0 +1,55 @@
+{
+  "_comment": "The oc clients in the container images. An oc client supports clusters that are at most one minor version older or newer, so these cover OpenShift 4.12 to 5.0. scripts/lib/oc-for-cluster.sh picks the client by the Kubernetes version of the cluster. Written by scripts/ci/update-oc-clients.py.",
+  "mirror": "https://mirror.openshift.com/pub/openshift-v4/clients/ocp",
+  "clients": [
+    {
+      "ocp": "4.12",
+      "version": "4.12.105",
+      "kubernetes_minor": 25,
+      "file": "openshift-client-linux-4.12.105.tar.gz",
+      "sha256": "f60d63bf1321478031f576e6bc147d9a60a3fb8787b2b01723241c31d7f8b46b"
+    },
+    {
+      "ocp": "4.14",
+      "version": "4.14.80",
+      "kubernetes_minor": 27,
+      "file": "openshift-client-linux-4.14.80.tar.gz",
+      "sha256": "c857d2e8d7b90cb19e30937ecc6b76b0e2fa64cb03eafb3a9bc9ba6d2d8a1c16"
+    },
+    {
+      "ocp": "4.16",
+      "version": "4.16.77",
+      "kubernetes_minor": 29,
+      "file": "openshift-client-linux-amd64-rhel9-4.16.77.tar.gz",
+      "sha256": "bcc083e1e937c08e08c295085634396381936d5351b7390d05c447c3dad48775"
+    },
+    {
+      "ocp": "4.18",
+      "version": "4.18.62",
+      "kubernetes_minor": 31,
+      "file": "openshift-client-linux-amd64-rhel9-4.18.62.tar.gz",
+      "sha256": "2de451aa48121a308d3dad8a9e91dbebf5b4d427118915688b72b28019d16c87"
+    },
+    {
+      "ocp": "4.20",
+      "version": "4.20.51",
+      "kubernetes_minor": 33,
+      "file": "openshift-client-linux-amd64-rhel9-4.20.51.tar.gz",
+      "sha256": "b3368fde3ba18da4ed971c8d815f44ab16d39fdd75abe141a98fb69bd9e99771"
+    },
+    {
+      "ocp": "4.22",
+      "version": "4.22.27",
+      "kubernetes_minor": 35,
+      "file": "openshift-client-linux-amd64-rhel9-4.22.27.tar.gz",
+      "sha256": "438366fdd88484bbf5bdf601bc4500fbfd31a193003d308214e6b3659739122c"
+    },
+    {
+      "ocp": "5.0",
+      "version": "5.0.6",
+      "kubernetes_minor": 36,
+      "file": "openshift-client-linux-amd64-rhel9-5.0.6.tar.gz",
+      "sha256": "41d19c524247a48e845b7f87a298fdaf106c9cb6475083b5e96ebb627417fe54"
+    }
+  ]
+}

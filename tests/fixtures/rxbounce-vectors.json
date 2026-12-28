@@ -1,0 +1,173 @@
+{
+ "_comment": "Read by insights-rules/tests/test_ceph_volumes.py and tests/test_gate_results.sh, so that both layers follow the same rule. expect: true if the volume lacks krbd:rxbounce.",
+ "vectors": [
+  {
+   "name": "Red Hat's default storage class",
+   "expect": true,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "imageFormat": "2"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "storage class for virtualization",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "mapOptions": "krbd:rxbounce",
+       "mounter": "rbd"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "other map options only",
+   "expect": true,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "mapOptions": "krbd:osd_request_timeout=60"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "rxbounce among other options",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "mapOptions": "krbd:lock_on_read,rxbounce;nbd:try-netlink"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "option without the krbd prefix",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "mapOptions": "rxbounce"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "upstream driver name",
+   "expect": true,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "rbd.csi.ceph.com",
+      "volumeAttributes": {}
+     }
+    }
+   }
+  },
+  {
+   "name": "rbd-nbd does not use the kernel client",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {
+       "mounter": "rbd-nbd"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "volume with a file system",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Filesystem",
+     "csi": {
+      "driver": "openshift-storage.rbd.csi.ceph.com",
+      "volumeAttributes": {}
+     }
+    }
+   }
+  },
+  {
+   "name": "CephFS",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "openshift-storage.cephfs.csi.ceph.com",
+      "volumeAttributes": {}
+     }
+    }
+   }
+  },
+  {
+   "name": "other storage",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "csi.trident.netapp.io",
+      "volumeAttributes": {}
+     }
+    }
+   }
+  },
+  {
+   "name": "volume without CSI",
+   "expect": false,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "local": {
+      "path": "/dev/sdb"
+     }
+    }
+   }
+  },
+  {
+   "name": "no volumeAttributes",
+   "expect": true,
+   "volume": {
+    "spec": {
+     "volumeMode": "Block",
+     "csi": {
+      "driver": "rbd.csi.ceph.com",
+      "volumeAttributes": null
+     }
+    }
+   }
+  }
+ ]
+}

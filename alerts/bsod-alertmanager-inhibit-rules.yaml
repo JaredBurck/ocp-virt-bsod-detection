@@ -1,0 +1,34 @@
+# alerts/bsod-alertmanager-inhibit-rules.yaml
+#
+# STATUS: NOT APPLIED. Optional, for OCP Virt 5.0 and later.
+#
+# If a VM crashes more than 5 times in 24 hours, two alerts fire: our BSODRisk_GuestCrash and KubeVirt's own
+# VMNonRecoverableOSPanic. This rule hides the second one while the first one fires. It stays
+# commented out because it belongs into the Alertmanager configuration of your cluster, which this
+# project does not change. scripts/ci/validate-inhibit-rules.py checks the commented block.
+#
+# HOW TO USE IT:
+#   1. Strip the leading "# " from every line between the BEGIN/END markers
+#      below (the exact block scripts/ci/validate-inhibit-rules.py already
+#      parses and amtool-validates today, still commented) -- a single
+#      find/replace, not a redesign.
+#   2. Merge the resulting `inhibit_rules:` list into your AlertManager
+#      config. Two supported targets, pick whichever your cluster uses:
+#       a. The `alertmanager-main` Secret in `openshift-monitoring` (raw
+#          `alertmanager.yaml`, same `source_matchers`/`target_matchers`/
+#          `equal` field names used below) -- OCP's platform-monitoring
+#          AlertManager reads this directly.
+#       b. A `monitoring.coreos.com/v1alpha1` `AlertmanagerConfig` CR's
+#          `spec.inhibitRules` -- field names there are `sourceMatch`/
+#          `targetMatch` (list of `{name, value}` pairs, or `matchers` on
+#          Alertmanager Operator v0.24+) instead of `source_matchers`/
+#          `target_matchers`; translate accordingly.
+#
+# BEGIN inhibit_rules
+# inhibit_rules:
+#   - source_matchers:
+#       - alertname = "BSODRisk_GuestCrash"
+#     target_matchers:
+#       - alertname = "VMNonRecoverableOSPanic"
+#     equal: ["name", "namespace"]
+# END inhibit_rules

@@ -1,0 +1,6 @@
+# Used by deploy/. The guest alerts are not in it: they need windows_exporter.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - bsod-risk-recording-rules.yaml
+  - bsod-risk-prometheusrules.yaml

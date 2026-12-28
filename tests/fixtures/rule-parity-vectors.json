@@ -1,0 +1,1086 @@
+{
+ "_comment": "Input and result for rules that the audit (Bash) and the analyzer (Python) both have. tests/test_rule_parity.py gives the same data to both. rules: gate, or gates, and the rules of the analyzer that check the same thing. vm: JSON merge patch for the VM win2k22-good. guest: files from inside Windows. running: the VM has a VMI; an object is a merge patch for it. expect: the severities, separated by a space, or PASS. Gates 0, 3, 11, 12, 20 (cluster part) and 26 are missing here: they have no counterpart, or read other data (Gate 11 asks Prometheus, the analyzer reads the measurements of the guest).",
+ "rules": {
+  "1,2": [
+   "BSOD_MIGRATION_BOOT_DISK_BUS"
+  ],
+  "4": [
+   "BSOD_CPU_CPU_MODEL_MIGRATION"
+  ],
+  "5": [
+   "BSOD_CONFIG_HYPERV"
+  ],
+  "6": [
+   "BSOD_CONFIG_EVICTION"
+  ],
+  "7": [
+   "BSOD_CONFIG_WSL_NESTED",
+   "BSOD_CPU_SPR_NESTED_VIRT"
+  ],
+  "8": [
+   "BSOD_CPU_AMD_MICROCODE"
+  ],
+  "9": [
+   "BSOD_CPU_ARCH_CAPABILITIES"
+  ],
+  "10": [
+   "BSOD_STORAGE_MULTIQUEUE",
+   "BSOD_STORAGE_SCSI_MULTIQUEUE"
+  ],
+  "13": [
+   "BSOD_CONFIG_QGA_MISSING"
+  ],
+  "14": [
+   "BSOD_RESOURCE_SOCKET_LIMIT",
+   "BSOD_RESOURCE_VCPU_LIMIT",
+   "BSOD_RESOURCE_WIN11_MEMORY_LIMIT"
+  ],
+  "15,22": [
+   "BSOD_DRIVER_VERSION",
+   "BSOD_PLATFORM_DRIVER_STREAM_CAPPED",
+   "BSOD_DRIVER_OS_INCOMPATIBLE",
+   "BSOD_DRIVER_RESTART_PENDING",
+   "BSOD_DRIVER_WIN2K8_SHA2_MISSING"
+  ],
+  "16": [
+   "BSOD_MIGRATION_VMWARE_DRIVERS",
+   "BSOD_MIGRATION_VMWARE_PHANTOM",
+   "BSOD_MIGRATION_PHANTOM_NIC"
+  ],
+  "19": [
+   "BSOD_PREFERENCE_HYPERV",
+   "BSOD_PREFERENCE_DISKBUS",
+   "BSOD_PREFERENCE_CPU_FEATURES"
+  ],
+  "21": [
+   "BSOD_DRIVER_SOURCE_ATTACHED",
+   "BSOD_DRIVER_KNOWN_BAD_IMAGE"
+  ],
+  "23": [
+   "BSOD_MIGRATION_VIRTIO_FIRST_BOOT"
+  ],
+  "24": [
+   "BSOD_CPU_AMD_TLBFLUSH"
+  ],
+  "25": [
+   "BSOD_STORAGE_SATA_BUS"
+  ],
+  "27": [
+   "BSOD_COVERAGE_PANIC_DEVICE"
+  ],
+  "28": [
+   "BSOD_PLATFORM_CEPH_RXBOUNCE"
+  ]
+ },
+ "unknown_only_in_analyzer": [
+  "13"
+ ],
+ "nodes": {
+  "sapphire-rapids": {
+   "spr-1": {
+    "host-model-cpu.node.kubevirt.io/SapphireRapids": "true"
+   },
+   "spr-2": {
+    "host-model-cpu.node.kubevirt.io/SapphireRapids": "true"
+   }
+  }
+ },
+ "preferences": [
+  {
+   "metadata": {
+    "name": "windows.2k22.virtio",
+    "labels": {
+     "instancetype.kubevirt.io/os-type": "windows"
+    }
+   },
+   "spec": {
+    "devices": {
+     "preferredDiskBus": "virtio",
+     "preferredInterfaceModel": "virtio"
+    },
+    "features": {
+     "preferredHyperv": {
+      "relaxed": {},
+      "vapic": {},
+      "spinlocks": {
+       "spinlocks": 8191
+      },
+      "vpindex": {},
+      "synic": {},
+      "synictimer": {}
+     }
+    },
+    "machine": {
+     "preferredMachineType": "q35"
+    }
+   }
+  },
+  {
+   "metadata": {
+    "name": "test.cores",
+    "labels": {
+     "instancetype.kubevirt.io/os-type": "windows"
+    }
+   },
+   "spec": {
+    "devices": {
+     "preferredDiskBus": "virtio",
+     "preferredInterfaceModel": "virtio"
+    },
+    "features": {
+     "preferredHyperv": {
+      "relaxed": {},
+      "vapic": {},
+      "spinlocks": {
+       "spinlocks": 8191
+      },
+      "vpindex": {},
+      "synic": {},
+      "synictimer": {}
+     }
+    },
+    "machine": {
+     "preferredMachineType": "q35"
+    },
+    "cpu": {
+     "preferredCPUTopology": "cores"
+    }
+   }
+  },
+  {
+   "metadata": {
+    "name": "test.prefercores",
+    "labels": {
+     "instancetype.kubevirt.io/os-type": "windows"
+    }
+   },
+   "spec": {
+    "devices": {
+     "preferredDiskBus": "virtio",
+     "preferredInterfaceModel": "virtio"
+    },
+    "features": {
+     "preferredHyperv": {
+      "relaxed": {},
+      "vapic": {},
+      "spinlocks": {
+       "spinlocks": 8191
+      },
+      "vpindex": {},
+      "synic": {},
+      "synictimer": {}
+     }
+    },
+    "machine": {
+     "preferredMachineType": "q35"
+    },
+    "cpu": {
+     "preferredCPUTopology": "preferCores"
+    }
+   }
+  },
+  {
+   "metadata": {
+    "name": "test.sockets",
+    "labels": {
+     "instancetype.kubevirt.io/os-type": "windows"
+    }
+   },
+   "spec": {
+    "devices": {
+     "preferredDiskBus": "virtio",
+     "preferredInterfaceModel": "virtio"
+    },
+    "features": {
+     "preferredHyperv": {
+      "relaxed": {},
+      "vapic": {},
+      "spinlocks": {
+       "spinlocks": 8191
+      },
+      "vpindex": {},
+      "synic": {},
+      "synictimer": {}
+     }
+    },
+    "machine": {
+     "preferredMachineType": "q35"
+    },
+    "cpu": {
+     "preferredCPUTopology": "sockets"
+    }
+   }
+  }
+ ],
+ "instancetypes": [
+  {
+   "metadata": {
+    "name": "u1.medium"
+   },
+   "spec": {
+    "cpu": {
+     "guest": 1
+    },
+    "memory": {
+     "guest": "4Gi"
+    }
+   }
+  },
+  {
+   "metadata": {
+    "name": "u1.large"
+   },
+   "spec": {
+    "cpu": {
+     "guest": 2
+    },
+    "memory": {
+     "guest": "8Gi"
+    }
+   }
+  },
+  {
+   "metadata": {
+    "name": "u1.xlarge"
+   },
+   "spec": {
+    "cpu": {
+     "guest": 4
+    },
+    "memory": {
+     "guest": "16Gi"
+    }
+   }
+  }
+ ],
+ "clusters": [
+  {
+   "name": "Intel, OCP 5.0",
+   "version": "5.0.2",
+   "nodes": "good",
+   "cases": [
+    {
+     "name": "evictionStrategy None",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "evictionStrategy": "None"
+        }
+       }
+      }
+     },
+     "expect": {
+      "6": "FAIL"
+     }
+    },
+    {
+     "name": "evictionStrategy External is not known",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "evictionStrategy": "External"
+        }
+       }
+      }
+     },
+     "expect": {}
+    },
+    {
+     "name": "evictionStrategy from the cluster",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "evictionStrategy": null
+        }
+       }
+      }
+     },
+     "expect": {
+      "6": "PASS"
+     }
+    },
+    {
+     "name": "running, cannot live-migrate",
+     "running": {
+      "status": {
+       "conditions": [
+        {
+         "type": "LiveMigratable",
+         "status": "False",
+         "reason": "DisksNotLiveMigratable"
+        }
+       ]
+      }
+     },
+     "expect": {
+      "6": "WARN",
+      "13": "WARN"
+     }
+    },
+    {
+     "name": "running, the guest agent answers",
+     "running": {
+      "status": {
+       "guestOSInfo": {
+        "id": "mswindows",
+        "name": "Microsoft Windows",
+        "prettyName": "Windows Server 2022 Standard"
+       }
+      }
+     },
+     "expect": {
+      "13": "PASS"
+     }
+    },
+    {
+     "name": "waits for a node",
+     "running": {
+      "status": {
+       "phase": "Scheduling",
+       "guestOSInfo": {}
+      }
+     },
+     "expect": {
+      "13": "PASS"
+     }
+    },
+    {
+     "name": "from VMware with WSL",
+     "vm": {
+      "metadata": {
+       "annotations": {
+        "forklift.konveyor.io/source-provider-type": "vsphere"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "wsl.enabled": "true"
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "7": "FAIL"
+     }
+    },
+    {
+     "name": "WSL alone",
+     "vm": {
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "wsl.enabled": "true"
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "7": "WARN"
+     }
+    },
+    {
+     "name": "from VMware, WSL found in Windows",
+     "vm": {
+      "metadata": {
+       "annotations": {
+        "forklift.konveyor.io/source-provider-type": "vsphere"
+       }
+      }
+     },
+     "guest": {
+      "GuestFeatures.json": [
+       "Microsoft-Windows-Subsystem-Linux"
+      ]
+     },
+     "expect": {
+      "7": "FAIL"
+     }
+    },
+    {
+     "name": "from VMware, one feature without a list",
+     "vm": {
+      "metadata": {
+       "annotations": {
+        "forklift.konveyor.io/source-provider-type": "vsphere"
+       }
+      }
+     },
+     "guest": {
+      "GuestFeatures.json": "\"VirtualMachinePlatform\""
+     },
+     "expect": {
+      "7": "FAIL"
+     }
+    },
+    {
+     "name": "from VMware, only the Hyper-V guest drivers",
+     "vm": {
+      "metadata": {
+       "annotations": {
+        "forklift.konveyor.io/source-provider-type": "vsphere"
+       }
+      }
+     },
+     "guest": {
+      "GuestFeatures.json": [
+       "Microsoft-Hyper-V-Guest-Networking-Drivers-Package"
+      ]
+     },
+     "expect": {
+      "7": "PASS"
+     }
+    },
+    {
+     "name": "VMware memory driver runs",
+     "guest": {
+      "vmware_drv_list.csv": "\"DeviceName\",\"DriverVersion\"\n\"VMMemCtl\",\"1.0\"\n"
+     },
+     "expect": {
+      "16": "FAIL"
+     }
+    },
+    {
+     "name": "another VMware driver runs",
+     "guest": {
+      "vmware_drv_list.csv": "\"DeviceName\",\"DriverVersion\"\n\"pvscsi\",\"1.0\"\n"
+     },
+     "expect": {
+      "16": "FAIL"
+     }
+    },
+    {
+     "name": "no VMware driver runs",
+     "guest": {
+      "vmware_drv_list.csv": "\"DeviceName\",\"DriverVersion\"\n"
+     },
+     "expect": {
+      "16": "PASS"
+     }
+    },
+    {
+     "name": "driver older than all limits",
+     "guest": {
+      "virtio_version.txt": "1.9.15"
+     },
+     "expect": {
+      "15,22": "FAIL"
+     }
+    },
+    {
+     "name": "driver older than the baseline",
+     "guest": {
+      "virtio_version.txt": "1.9.55"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    },
+    {
+     "name": "current driver",
+     "guest": {
+      "virtio_version.txt": "1.9.63"
+     },
+     "expect": {
+      "15,22": "PASS",
+      "10": "PASS"
+     }
+    },
+    {
+     "name": "community driver",
+     "guest": {
+      "virtio_version.txt": "0.1.285"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    },
+    {
+     "name": "only a build number",
+     "guest": {
+      "virtio_version.txt": "100.85.104.20700"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    },
+    {
+     "name": "unreadable version",
+     "guest": {
+      "virtio_version.txt": "abc"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    },
+    {
+     "name": "new driver waits for a restart",
+     "guest": {
+      "VirtioRestartPending.json": {
+       "Checked": true,
+       "Devices": [
+        {
+         "Name": "Red Hat VirtIO SCSI controller",
+         "Service": "viostor"
+        }
+       ]
+      },
+      "virtio_version.txt": "1.9.63"
+     },
+     "expect": {
+      "15,22": "WARN",
+      "10": "WARN"
+     }
+    },
+    {
+     "name": "no hyperv features",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "features": {
+           "hyperv": null
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "5": "WARN"
+     }
+    },
+    {
+     "name": "a required hyperv feature is missing",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "features": {
+           "hyperv": {
+            "synictimer": null
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "5": "WARN"
+     }
+    },
+    {
+     "name": "a required hyperv feature is disabled",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "features": {
+           "hyperv": {
+            "vpindex": {
+             "enabled": false
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "5": "WARN"
+     }
+    },
+    {
+     "name": "an optional hyperv feature is disabled",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "features": {
+           "hyperv": {
+            "tlbflush": {
+             "enabled": false
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "5": "PASS"
+     }
+    },
+    {
+     "name": "Windows 11 with 4 sockets",
+     "vm": {
+      "metadata": {
+       "labels": {
+        "vm.kubevirt.io/os": "windows11"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "vm.kubevirt.io/os": "windows11"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": {
+           "sockets": 4,
+           "cores": 1
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "14": "WARN"
+     }
+    },
+    {
+     "name": "Windows 11, sockets from the instance type",
+     "vm": {
+      "metadata": {
+       "labels": {
+        "vm.kubevirt.io/os": "windows11"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "vm.kubevirt.io/os": "windows11"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": null,
+          "memory": null
+         }
+        }
+       },
+       "instancetype": {
+        "name": "u1.xlarge"
+       },
+       "preference": {
+        "name": "test.sockets"
+       }
+      }
+     },
+     "expect": {
+      "14": "WARN"
+     }
+    },
+    {
+     "name": "Windows 11, no topology in the preference",
+     "vm": {
+      "metadata": {
+       "labels": {
+        "vm.kubevirt.io/os": "windows11"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "vm.kubevirt.io/os": "windows11"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": null,
+          "memory": null
+         }
+        }
+       },
+       "instancetype": {
+        "name": "u1.xlarge"
+       },
+       "preference": {
+        "name": "windows.2k22.virtio"
+       }
+      }
+     },
+     "expect": {
+      "14": "WARN"
+     }
+    },
+    {
+     "name": "Windows 11, cores from the instance type",
+     "vm": {
+      "metadata": {
+       "labels": {
+        "vm.kubevirt.io/os": "windows11"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "vm.kubevirt.io/os": "windows11"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": null,
+          "memory": null
+         }
+        }
+       },
+       "instancetype": {
+        "name": "u1.xlarge"
+       },
+       "preference": {
+        "name": "test.cores"
+       }
+      }
+     },
+     "expect": {
+      "14": "PASS"
+     }
+    },
+    {
+     "name": "Windows 11, cores in the older spelling",
+     "vm": {
+      "metadata": {
+       "labels": {
+        "vm.kubevirt.io/os": "windows11"
+       }
+      },
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "vm.kubevirt.io/os": "windows11"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": null,
+          "memory": null
+         }
+        }
+       },
+       "instancetype": {
+        "name": "u1.xlarge"
+       },
+       "preference": {
+        "name": "test.prefercores"
+       }
+      }
+     },
+     "expect": {
+      "14": "PASS"
+     }
+    }
+   ]
+  },
+  {
+   "name": "cluster default None, OCP 4.18",
+   "version": "4.18.62",
+   "nodes": "good",
+   "eviction": "None",
+   "cases": [
+    {
+     "name": "evictionStrategy not set",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "evictionStrategy": null
+        }
+       }
+      }
+     },
+     "expect": {
+      "6": "FAIL"
+     }
+    },
+    {
+     "name": "evictionStrategy LiveMigrate",
+     "expect": {
+      "6": "PASS"
+     }
+    },
+    {
+     "name": "driver as old as the images of this release",
+     "guest": {
+      "virtio_version.txt": "1.9.39"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    },
+    {
+     "name": "driver older than the baseline",
+     "guest": {
+      "virtio_version.txt": "1.9.50"
+     },
+     "expect": {
+      "15,22": "WARN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "unknown cluster default",
+   "version": "4.18.62",
+   "nodes": "good",
+   "eviction": "Other",
+   "cases": [
+    {
+     "name": "evictionStrategy not set",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "evictionStrategy": null
+        }
+       }
+      }
+     },
+     "expect": {
+      "6": "WARN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sapphire Rapids",
+   "version": "5.0.2",
+   "nodes": "sapphire-rapids",
+   "cases": [
+    {
+     "name": "WSL with host-model",
+     "vm": {
+      "spec": {
+       "template": {
+        "metadata": {
+         "annotations": {
+          "wsl.enabled": "true"
+         }
+        },
+        "spec": {
+         "domain": {
+          "cpu": {
+           "model": null
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "7": "FAIL"
+     }
+    },
+    {
+     "name": "nothing known about nested virtualization",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "cpu": {
+           "model": null
+          }
+         }
+        }
+       }
+      }
+     },
+     "expect": {
+      "7": "UNKNOWN"
+     }
+    },
+    {
+     "name": "VBS runs, Windows has the fix",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "cpu": {
+           "model": null
+          }
+         }
+        }
+       }
+      }
+     },
+     "guest": {
+      "WindowsBuild.txt": "20348.4000",
+      "DeviceGuardStatus.json": {
+       "VirtualizationBasedSecurityStatus": 2
+      }
+     },
+     "expect": {
+      "7": "PASS"
+     }
+    },
+    {
+     "name": "VBS runs, old Windows build",
+     "vm": {
+      "spec": {
+       "template": {
+        "spec": {
+         "domain": {
+          "cpu": {
+           "model": null
+          }
+         }
+        }
+       }
+      }
+     },
+     "guest": {
+      "WindowsBuild.txt": "20348.2000",
+      "DeviceGuardStatus.json": {
+       "VirtualizationBasedSecurityStatus": 2
+      }
+     },
+     "expect": {
+      "7": "FAIL"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AMD, old microcode, incomplete preference",
+   "version": "4.20.51",
+   "nodes": "amd-family1a",
+   "microcode": "0xb002100",
+   "preferences": [
+    {
+     "metadata": {
+      "name": "one.disabled",
+      "labels": {
+       "instancetype.kubevirt.io/os-type": "windows"
+      }
+     },
+     "spec": {
+      "devices": {
+       "preferredDiskBus": "virtio",
+       "preferredInterfaceModel": "virtio"
+      },
+      "features": {
+       "preferredHyperv": {
+        "relaxed": {},
+        "vapic": {},
+        "spinlocks": {
+         "spinlocks": 8191
+        },
+        "vpindex": {},
+        "synic": {
+         "enabled": false
+        },
+        "synictimer": {}
+       }
+      },
+      "machine": {
+       "preferredMachineType": "q35"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "8": "FAIL",
+    "19": "FAIL WARN"
+   },
+   "cases": [
+    {
+     "name": "no change",
+     "expect": {}
+    }
+   ]
+  },
+  {
+   "name": "AMD, new microcode, complete preference",
+   "version": "4.20.51",
+   "nodes": "amd-family1a",
+   "microcode": "0xffffffff",
+   "preferences": [
+    {
+     "metadata": {
+      "name": "complete",
+      "labels": {
+       "instancetype.kubevirt.io/os-type": "windows"
+      }
+     },
+     "spec": {
+      "devices": {
+       "preferredDiskBus": "virtio",
+       "preferredInterfaceModel": "virtio"
+      },
+      "features": {
+       "preferredHyperv": {
+        "relaxed": {},
+        "vapic": {},
+        "spinlocks": {
+         "spinlocks": 8191
+        },
+        "vpindex": {},
+        "synic": {},
+        "synictimer": {}
+       }
+      },
+      "machine": {
+       "preferredMachineType": "q35"
+      },
+      "cpu": {
+       "preferredCPUFeatures": [
+        {
+         "name": "arch-capabilities",
+         "policy": "disable"
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "expect": {
+    "8": "PASS",
+    "19": "PASS"
+   },
+   "cases": [
+    {
+     "name": "no change",
+     "expect": {}
+    }
+   ]
+  },
+  {
+   "name": "AMD, microcode not readable",
+   "version": "4.20.51",
+   "nodes": "amd-family1a",
+   "microcode": "zzz",
+   "expect": {
+    "8": "UNKNOWN"
+   },
+   "cases": [
+    {
+     "name": "no change",
+     "expect": {}
+    }
+   ]
+  }
+ ]
+}
